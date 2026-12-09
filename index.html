@@ -154,7 +154,11 @@ svg.chart text{font:10px var(--fm);fill:var(--dim)}
 textarea{width:100%;min-height:90px;font-family:var(--fm);font-size:12px}
 .hero{padding:20px}
 .hero-h{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.avatar{width:56px;height:56px;border-radius:18px;background:var(--grad);display:grid;place-items:center;font:700 26px var(--fh);color:var(--on-grad);flex:none}
+.avatar{width:64px;height:64px;border-radius:20px;background:var(--grad);display:grid;place-items:center;font:700 28px var(--fh);color:var(--on-grad);flex:none;overflow:hidden;border:0;padding:0;cursor:pointer;box-shadow:0 0 18px rgba(255,63,164,.35)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.phrow{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.phrow .avatar{cursor:default;box-shadow:none}
+.phrow input[type=file]{max-width:100%}
 .hero-t{flex:1;min-width:0;display:grid;gap:2px}
 .hero-t b{font:700 21px/1.2 var(--fh);overflow-wrap:anywhere}
 .hero-t span{font-size:13px;color:var(--dim)}
@@ -380,7 +384,7 @@ var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manu
 var SV=3;
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
-var P0={sv:SV,setup:false,user:'',char:'',obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
+var P0={sv:SV,setup:false,user:'',char:'',photo:'',obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
   routine:{mode:'livre',names:{plantao:'Dia de trabalho',folga:'Dia livre'},week:[0,1,1,1,1,1,0],cycle:{len:2,work:1}},
   train:{plantao:[0,1,0,1,0,1,0],folga:[0,1,0,1,0,1,0]},
   plan:'gen',equip:'gym',level:'ini',sessMin:60,mealNames:MEALSET[4].slice(),tpl:false,diet:[],avoid:'',care:false,mods:{taf:false}};
@@ -408,6 +412,7 @@ function normProfile(o){
   if(LVN.indexOf(P.level)<0)P.level='ini';
   if(P.afv!==2){P.af=1.375;P.afv=2;}
   if(!P.w0)P.w0=P.w;
+  P.photo=(typeof P.photo==='string'&&P.photo.indexOf('data:image/')===0&&P.photo.length<120000)?P.photo:'';
   P.sv=SV;
   return P;
 }
@@ -1021,7 +1026,7 @@ function viewSistema(){
   var k=ui.cur,P=S.profile,M=dayMissions(k),E=M.E,C=E.T,R=E.R,T=stats(),L=T.level,d=S.days[k]||{};
   var pc=clamp((T.total-L.lo)/(L.hi-L.lo)*100,0,100),over=E.remain<0;
   var h=dateBar()+'<div class="grid">'+typeBar(k)+'</div>';
-  h+='<section class="card hero"><div class="hero-h"><div class="avatar" aria-hidden="true">'+esc((P.char||'?').charAt(0).toUpperCase())+'</div><div class="hero-t"><b>'+esc(P.char)+'</b><span>'+(P.user?'@'+esc(P.user)+' · ':'')+'Classe: '+OBJ[P.obj]+'</span><span><span class="rank" style="color:'+L.color+'">'+L.rank+'</span>Nível '+L.n+'</span></div><div class="streak mono"><b>'+T.cur+'</b><span>dias seguidos</span></div></div>';
+  h+='<section class="card hero"><div class="hero-h"><button class="avatar" data-a="gosettings" aria-label="Mudar foto do perfil">'+(P.photo?'<img src="'+P.photo+'" alt="">':esc((P.char||'?').charAt(0).toUpperCase()))+'</button><div class="hero-t"><b>'+esc(P.char)+'</b><span>'+(P.user?'@'+esc(P.user)+' · ':'')+'Classe: '+OBJ[P.obj]+'</span><span><span class="rank" style="color:'+L.color+'">'+L.rank+'</span>Nível '+L.n+'</span></div><div class="streak mono"><b>'+T.cur+'</b><span>dias seguidos</span></div></div>';
   h+='<div class="xpbar" role="progressbar" aria-label="XP do nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pc)+'"><i style="width:'+pc.toFixed(0)+'%"></i></div><div class="xpl mono"><span>'+nf(T.total-L.lo)+' / '+nf(L.hi-L.lo)+' XP para o nível '+(L.n+1)+'</span><span>total '+nf(T.total)+' XP</span></div></section>';
   var cm=currentMission(M,k);
   h+='<section class="mission"><div class="eyebrow">Missão atual</div>'+(cm?'<h2>'+esc(cm.t)+'</h2><p class="sub">'+esc(cm.d)+'</p>':'<h2>Missões do dia cumpridas</h2><p class="sub">Você fechou '+M.xp+' XP neste dia. Volte amanhã e mantenha a sequência.</p>')+'</section>';
@@ -1349,7 +1354,7 @@ function viewAjustes(){
   h+='<div class="grid g2"><section class="card"><h2>Perfil</h2><div class="fields">'
     +fld('Usuário','user',{t:'text'})+fld('Nome do personagem','char',{t:'text'})+sel('Sexo biológico','sex',[['M','Masculino'],['F','Feminino']])+fld('Idade','age')+fld('Altura (cm)','h')+fld('Peso atual (kg)','w',{step:'0.1'})+fld('Peso inicial (kg)','w0',{step:'0.1'})+fld('Gordura (%), se souber','bf',{step:'0.1'})+fld('TMB do exame (kcal), se tiver','bia')
     +sel('Base da TMB','base',[['mifflin','Mifflin-St Jeor'],['katch','Katch-McArdle (usa a gordura)'],['bia','TMB do exame']])
-    +'</div>'+(wa!=null?'<div class="chips" style="margin-top:12px"><button class="ghost sm" data-a="usewk">Usar a média de 7 dias ('+nf(wa,1)+' kg) como peso atual</button></div>':'')+'<p class="note">Katch e exame só valem se você preencher a gordura ou a TMB do exame; sem isso o cálculo usa Mifflin.</p></section>'
+    +'</div><div class="phrow"><div class="avatar" aria-hidden="true">'+(P.photo?'<img src="'+P.photo+'" alt="">':esc((P.char||'?').charAt(0).toUpperCase()))+'</div><div><label class="lbl" for="ph-f" style="display:block;margin-bottom:6px">Foto do perfil</label><input type="file" id="ph-f" accept="image/*" aria-label="Escolher foto">'+(P.photo?'<div><button class="ghost sm" style="margin-top:8px" data-a="photodel">Remover foto</button></div>':'')+'<p class="note" style="margin:6px 0 0">A foto fica só neste aparelho.'+(ui.phMsg?' '+esc(ui.phMsg):'')+'</p></div></div>'+(wa!=null?'<div class="chips" style="margin-top:12px"><button class="ghost sm" data-a="usewk">Usar a média de 7 dias ('+nf(wa,1)+' kg) como peso atual</button></div>':'')+'<p class="note">Katch e exame só valem se você preencher a gordura ou a TMB do exame; sem isso o cálculo usa Mifflin.</p></section>'
     +'<section class="card"><h2>Meta</h2><div class="fields">'
     +sel('Objetivo','obj',[['recomp','Recomposição'],['perder','Perder peso'],['manter','Manter peso'],['ganhar','Ganhar massa']])+fld('Peso-alvo (kg)','goal',{step:'0.5'})+(P.obj==='manter'?'':fld(P.obj==='ganhar'?'Superávit diário (kcal)':'Déficit mínimo diário (kcal)','def',{step:'10'}))+fld('Proteína mínima diária (g)','prmin',{step:'5'})+fld('Proteína alvo (g por kg)','prot',{step:'0.1'})+fld('Gordura (g por kg)','fat',{step:'0.05'})+fld('Meta de água (ml)','water',{step:'250'})
     +'</div></section></div>';
@@ -1633,6 +1638,8 @@ function act(a,b){
   if(a==='tafdel'){S.profile.taf.splice(i,1);saveProfile();render();return;}
   if(a==='usewk'){var wv=weekAvgWeight();if(wv!=null){S.profile.w=Math.round(wv*10)/10;saveProfile();render();}return;}
   if(a==='export'){doExport();return;}
+  if(a==='gosettings'){location.hash='#ajustes';return;}
+  if(a==='photodel'){S.profile.photo='';ui.phMsg='';saveProfile();render();return;}
   if(a==='import'){doImport();return;}
   if(a==='delall'){ui.confirmDel=true;render();return;}
   if(a==='delcancel'){ui.confirmDel=false;render();return;}
@@ -1642,6 +1649,16 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.modals.length){ui.modals.shift();renderModal();}});
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t&&t.id==='ph-f'){
+    var pf=t.files&&t.files[0];if(!pf)return;
+    var fr=new FileReader();fr.onerror=function(){ui.phMsg='Não consegui ler a imagem.';render();};
+    fr.onload=function(){var im=new Image();im.onerror=function(){ui.phMsg='Esse arquivo não é uma imagem válida.';render();};
+      im.onload=function(){var s=Math.min(im.width,im.height),sz=192,cv=document.createElement('canvas');cv.width=cv.height=sz;
+        var cx=cv.getContext('2d');cx.fillStyle='#0e0a16';cx.fillRect(0,0,sz,sz);cx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,sz,sz);
+        S.profile.photo=cv.toDataURL('image/jpeg',0.82);ui.phMsg='';saveProfile();render();};
+      im.src=String(fr.result);};
+    fr.readAsDataURL(pf);return;
+  }
   if(t&&t.id==='imp-f'){
     var fl=t.files&&t.files[0];if(!fl)return;
     var rd=new FileReader();rd.onload=function(){var ta=$('#imp-t');if(ta)ta.value=String(rd.result||'');};rd.readAsText(fl);return;
