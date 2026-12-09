@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ciclo</title>
+<title>Afterglow</title>
 <meta name="theme-color" content="#050309">
 <meta name="description" content="Sistema pessoal de dieta e treino em estilo de jogo, com XP, missões e ranks. Funciona para qualquer rotina e guarda tudo só no seu aparelho.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ciclo">
+<meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,7 +223,7 @@ textarea{width:100%;min-height:90px;font-family:var(--fm);font-size:12px}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><i>✱</i><span>CICLO</span></div>
+    <div class="logo"><i>✱</i><span>AFTERGLOW</span></div>
     <span id="sync" class="sync mono"></span>
     <nav class="tabs" id="tabs"></nav>
   </header>
@@ -1512,7 +1512,7 @@ function doExport(){
   if(!CLOUD){
     try{
       var bl=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(bl),an=document.createElement('a');
-      an.href=u;an.download='ciclo-'+dkey(new Date())+'.json';document.body.appendChild(an);an.click();document.body.removeChild(an);
+      an.href=u;an.download='afterglow-'+dkey(new Date())+'.json';document.body.appendChild(an);an.click();document.body.removeChild(an);
       setTimeout(function(){URL.revokeObjectURL(u);},4000);m.textContent='Arquivo baixado. Guarde em um lugar seguro.';
     }catch(e){copy();}
     return;
@@ -1520,7 +1520,7 @@ function doExport(){
   if(CLOUD){
     window.claude.use('downloads').then(function(dl){
       if(!dl){copy();return;}
-      dl.save({filename:'ciclo-'+dkey(new Date())+'.json',data:txt}).then(function(){m.textContent='Arquivo salvo.';},function(){copy();});
+      dl.save({filename:'afterglow-'+dkey(new Date())+'.json',data:txt}).then(function(){m.textContent='Arquivo salvo.';},function(){copy();});
     },copy);
   }else copy();
 }
