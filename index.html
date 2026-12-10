@@ -379,6 +379,23 @@ input[type=file]{color:var(--dim);font-size:13px}
 .fg-p{stroke:#6f5f93;stroke-width:2.5}.fg-t{stroke-width:5}
 .fg-g{stroke:#3b2f55;stroke-width:2}
 .fg-c{stroke:#2de2e6;opacity:.55;stroke-width:1.3;stroke-dasharray:3 3}
+
+/* transparência dos cálculos */
+details.hc>summary{cursor:pointer;list-style:none;position:relative;padding-right:28px}
+details.hc>summary::-webkit-details-marker{display:none}
+details.hc>summary::after{content:'+';position:absolute;right:2px;top:18px;color:var(--cyan);font:700 22px/1 var(--fh)}
+details.hc[open]>summary::after{content:'−'}
+.hcr{border-top:1px solid var(--line);padding:12px 0 2px}
+.hcr:first-of-type{margin-top:6px}
+.hch{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hch b{font:700 14px/1.3 var(--fh)}
+.hcv{font-size:13px;color:#ff9ad8;margin:4px 0 0}
+.hcr p{margin:5px 0 8px;color:var(--dim);font:500 13px/1.5 var(--fd)}
+.hcb{font:700 10.5px/1 var(--fd);letter-spacing:.04em;padding:4px 8px;border-radius:99px;border:1px solid;white-space:nowrap}
+.hcb.cie{color:#52e6a8;border-color:rgba(82,230,168,.4);background:rgba(82,230,168,.08)}
+.hcb.est{color:#ffc857;border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.08)}
+.hcb.reg{color:#ff9a62;border-color:rgba(255,154,98,.4);background:rgba(255,154,98,.08)}
+.hcb.jog{color:#b0a3c6;border-color:rgba(176,163,198,.35);background:rgba(176,163,198,.07)}
 </style>
 </head>
 <body>
@@ -2434,6 +2451,30 @@ function resultsHTML(){
   if(w.length)h+='<p class="note warn">'+w.join(' ')+'</p>';
   return h;
 }
+
+/* "como os números são calculados": cada item com o grau de certeza */
+function howCalcHTML(){
+  var P=S.profile,R=calc(P);
+  var bs=P.base==='bia'?'TMB do seu exame de bioimpedância':(P.base==='katch'&&P.bf>0?'Katch-McArdle (usa a massa magra)':'Mifflin-St Jeor (1990), validada em adultos');
+  var B={c:['cie','Base científica'],e:['est','Estimativa'],r:['reg','Regra prática'],j:['jog','Só jogo']};
+  function row(t,v,txt,b){return '<div class="hcr"><div class="hch"><b>'+t+'</b><span class="hcb '+B[b][0]+'">'+B[b][1]+'</span></div>'+(v?'<div class="hcv mono">'+v+'</div>':'')+'<p>'+txt+'</p></div>';}
+  var h='<section class="card" id="hcard"><details class="hc"><summary><span class="eyebrow" style="display:inline">Transparência</span><h2 style="margin:6px 0 0">Como os números são calculados</h2></summary>';
+  h+='<p class="sub" style="margin:10px 0 4px">Cada item mostra o seu valor, de onde vem e o grau de certeza. Os números são pontos de partida: ajuste pelo que a balança e o espelho mostrarem em 2 a 3 semanas.</p>';
+  h+=row('Gasto de repouso (TMB)',nf(R.tmb)+' kcal/dia','Base usada: '+bs+'. Pode errar cerca de 10% para mais ou para menos.','c');
+  h+=row('Gasto do dia sem treino','× '+nf(P.af,3).replace(/,?0+$/,'')+' = '+nf(R.rest)+' kcal','O fator de atividade usa os multiplicadores padrão da literatura. O gasto real varia de 10 a 20% entre pessoas.','e');
+  h+=row('Gasto dos treinos','','MET do Compêndio de Atividades Físicas, descontando o repouso (MET−1). Corrida e caminhada usam as equações do ACSM, pela velocidade que você informa. O MET da musculação é uma média grosseira.','e');
+  h+=row('Déficit ou superávit',(R.deficit>0?'−':'+')+nf(Math.abs(R.deficit))+' kcal/dia'+(R.deficit?' ≈ '+nf(Math.abs(R.rate),2)+' kg/semana':''),'Usa a conta de 7.700 kcal por kg de gordura. É uma simplificação conhecida: ela superestima a perda com o passar das semanas, porque o corpo se adapta (Hall, 2008). O teto de 25% do gasto de repouso é uma trava conservadora minha, não vem de estudo.','e');
+  h+=row('Proteína',nf(P.prot,1)+' g/kg = '+nf(R.prot)+' g/dia','Dentro da faixa de 1,6 a 2,2 g/kg que as meta-análises de ganho de massa apontam (Morton, 2018). Em déficit, o topo da faixa ajuda a preservar músculo.','c');
+  h+=row('Gordura',nf(P.fat,1)+' g/kg = '+nf(R.fat)+' g/dia','Acima do piso de cerca de 0,5 g/kg das recomendações usuais. O carboidrato completa as calorias que sobram.','c');
+  h+=row('Água',nf(P.water)+' ml/dia','Regra de bolso, perto de 35 ml por kg. A necessidade real muda com calor, suor e dieta. Sede e urina clara são bons guias.','r');
+  h+=row('Séries, repetições e progressão','','Faixas de 6 a 12 repetições, cada músculo 2 vezes por semana e volume semanal de séries seguem o consenso de hipertrofia (Schoenfeld). Subir 2,5 a 5% da carga ao bater o topo das repetições é a "progressão dupla", prática consagrada, mas sem um estudo único por trás.','e');
+  h+=row('Treino por músculos','','Tempo de cerca de 7,5 min por exercício, limite de exercícios por músculo e ordem de prioridade são escolhas de design do app.','r');
+  h+=row('Alimentos','','Valores por 100 g aproximados das tabelas TACO e USDA. Marcas e preparo mudam os números, então edite o que não bater.','c');
+  h+=row('XP, níveis, patentes e conquistas','','Game design para dar motivação. Não medem saúde nem desempenho.','j');
+  h+=row('Bonequinhos de execução','','Mostram o padrão geral de cada movimento. Não avaliam a sua técnica.','j');
+  h+='<p class="note" style="margin-top:12px">O Afterglow não substitui acompanhamento médico ou nutricional. Se você tem alguma condição de saúde, confirme metas de dieta e treino com um profissional.</p></details></section>';
+  return h;
+}
 function viewAjustes(){
   var P=S.profile,wa=weekAvgWeight(),h='<div class="datebar"><div><div class="eyebrow">Parâmetros</div><h1>Ajustes</h1></div></div>';
   h+='<div class="grid g2"><section class="card"><h2>Perfil</h2><div class="fields">'
@@ -2442,7 +2483,7 @@ function viewAjustes(){
     +'</div><div class="phrow"><div class="avatar" aria-hidden="true">'+(P.photo?'<img src="'+P.photo+'" alt="">':esc((P.char||'?').charAt(0).toUpperCase()))+'</div><div><label class="lbl" for="ph-f" style="display:block;margin-bottom:6px">Foto do perfil</label><input type="file" id="ph-f" accept="image/*" aria-label="Escolher foto">'+(P.photo?'<div><button class="ghost sm" style="margin-top:8px" data-a="photodel">Remover foto</button></div>':'')+'<p class="note" style="margin:6px 0 0">A foto fica só neste aparelho.'+(ui.phMsg?' '+esc(ui.phMsg):'')+'</p></div></div>'+(wa!=null?'<div class="chips" style="margin-top:12px"><button class="ghost sm" data-a="usewk">Usar a média de 7 dias ('+nf(wa,1)+' kg) como peso atual</button></div>':'')+'<p class="note">Katch e exame só valem se você preencher a gordura ou a TMB do exame; sem isso o cálculo usa Mifflin.</p></section>'
     +'<section class="card"><h2>Meta</h2><div class="fields">'
     +sel('Objetivo','obj',[['recomp','Recomposição'],['perder','Perder peso'],['manter','Manter peso'],['ganhar','Ganhar massa']])+fld('Peso-alvo (kg)','goal',{step:'0.5'})+(P.obj==='manter'?'':fld(P.obj==='ganhar'?'Superávit diário (kcal)':'Déficit mínimo diário (kcal)','def',{step:'10'}))+fld('Proteína mínima diária (g)','prmin',{step:'5'})+fld('Proteína alvo (g por kg)','prot',{step:'0.1'})+fld('Gordura (g por kg)','fat',{step:'0.05'})+fld('Meta de água (ml)','water',{step:'250'})
-    +'</div></section></div>';
+    +'</div><p class="note" id="automsg" aria-live="polite">'+esc(ui.autoMsg||'')+'</p></section></div>';
   h+='<section class="card"><div class="eyebrow">Rotina e treino</div>'+routineHTML(P,'p',{names:true})+sessAfHTML(P,'p',true)+'<div class="fields" style="margin-top:8px">'+planHTML(P,'p',true)+'</div><p class="note">Atividade fora do treino não inclui o treino: o gasto dele vem do que você registra na tela Treino. O dia sem treino marcado vira descanso; dá para mudar em qualquer dia.</p></section>';
   h+='<section class="card"><div class="eyebrow">Alimentação</div>'+mealsHTML()+'</section>';
   h+='<section class="card"><div class="eyebrow">Resultado</div><div id="res">'+resultsHTML()+'</div><p class="note">As metas acima alimentam as telas Sistema e Refeições. Referência: proteína de 1,6 a 2,2 g/kg com treino de força. Isto não substitui médico ou nutricionista.</p></section>';
@@ -2457,6 +2498,7 @@ function viewAjustes(){
     h+='</section>';
   }
   h+='<section class="card"><div class="eyebrow">Módulos e cuidados</div><label class="chk"><input type="checkbox" data-f="mod" data-k="taf"'+(P.mods.taf?' checked':'')+'> Provas físicas de concurso (TAF da PM-PE e da PC-PE): marcas, metas de ritmo e conquistas</label><label class="chk"><input type="checkbox" data-f="care"'+(P.care?' checked':'')+'> Tenho condição de saúde ou lesão que pode limitar dieta ou treino</label>'+(P.care?'<p class="note warn">Converse com seu médico antes de seguir déficit calórico ou treino intenso. O site mantém o déficit em até 300 kcal por dia nas metas sugeridas.</p>':'')+'</section>';
+  h+=howCalcHTML();
   h+='<section class="card"><div class="eyebrow">Seus dados</div><p class="sub" style="margin:0 0 12px">'+(CLOUD?'Tudo fica salvo na sua conta e neste aparelho.':'Tudo fica salvo só neste aparelho. Baixe uma cópia de vez em quando: se você limpar os dados do navegador, o que não estiver em cópia se perde.')+'</p><div class="chips"><button class="ghost" data-a="export">Baixar cópia (JSON)</button></div><p class="note" id="exp-m"></p>'
     +'<details class="more"'+(ui.impMsg?' open':'')+'><summary>Importar uma cópia</summary><input type="file" id="imp-f" accept=".json,application/json" aria-label="Escolher arquivo da cópia" style="margin-bottom:8px"><textarea id="imp-t" placeholder="Cole aqui o JSON exportado" aria-label="JSON exportado"></textarea><button class="ghost" style="margin-top:8px" data-a="import">Importar e substituir</button>'+(ui.impMsg?'<p class="note warn" role="status">'+esc(ui.impMsg)+'</p>':'')+'</details>'
     +'<div style="margin-top:14px">'+(ui.confirmDel?'<p class="note warn" role="alert">Isto apaga perfil, refeições, treinos, alimentos e marcas, '+(CLOUD?'neste aparelho e na sua conta':'neste aparelho')+'. Não dá para desfazer.</p><div class="chips"><button class="ghost danger" data-a="delconfirm">Apagar tudo</button><button class="ghost" data-a="delcancel">Cancelar</button></div>':'<button class="ghost danger" data-a="delall">Apagar todos os dados…</button>')+'</div></section>';
@@ -2564,7 +2606,7 @@ var TABS=['sistema','refeicoes','treino','evolucao','ajustes'];
 var ALIAS={hoje:'sistema',progresso:'evolucao',dieta:'ajustes'};
 function route(){var h=(location.hash||'#sistema').slice(1);h=ALIAS[h]||h;return VIEWS[h]?h:'sistema';}
 function render(){
-  var r=route();
+  var r=route();if(r!=='ajustes')ui.autoMsg='';
   if(!S.profile.setup){$('#tabs').innerHTML='';$('#view').innerHTML=viewSetup();setSync(syncState);renderModal();return;}
   $('#tabs').innerHTML=TABS.map(function(id){var on=id===r||(id==='treino'&&r==='programa');return '<a href="#'+id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'><b>✱</b><span>'+VIEWS[id][0]+'</span></a>';}).join('');
   $('#view').innerHTML=VIEWS[r][1]();
@@ -2787,13 +2829,52 @@ document.addEventListener('input',function(e){
   if(t.dataset&&t.dataset.f==='ob'&&ui.ob&&t.type!=='checkbox'&&t.tagName!=='SELECT'){ui.ob[t.dataset.k]=t.value;return;}
   if(t.dataset&&t.dataset.f==='p'){setP(t);var r=$('#res');if(r)r.innerHTML=resultsHTML();}
 });
-function setP(t){
+function setP0(t){
   var key=t.dataset.k,P=S.profile;
   if(key==='sex'||key==='base'||key==='obj'||key==='user'||key==='char'){P[key]=t.value;return;}
   var v=num(t.value);
   if(key==='bf'||key==='bia'){P[key]=(v==null||v<=0)?null:v;return;}
   if(v==null||v<=0){return;}
   P[key]=v;
+}
+
+/* valores que o app calcula sozinho a partir do peso e do objetivo. Só são recalculados se você
+   ainda não os mudou à mão: se o valor guardado é igual ao automático do estado anterior, ele era automático. */
+function pmAuto(w,obj){return r5((isCut(obj)?1.8:1.6)*w);}
+function prAuto(pm,w){return clamp(Math.round((pm/w+0.2)*10)/10,1.6,2.4);}
+function waAuto(w){return clamp(Math.round(35*w/250)*250,1500,4500);}
+function dfAuto(P,obj){var base=obj==='ganhar'?300:(obj==='perder'?450:400);return Math.min(base,Math.max(100,defMax(P)));}
+function applyAuto(key,o){
+  var P=S.profile,ch=[];
+  if(!(P.w>0))return ch;
+  if((key==='w'||key==='obj')&&o.prmin===pmAuto(o.w,o.obj)){var n=pmAuto(P.w,P.obj);if(n!==P.prmin){P.prmin=n;ch.push('proteína mínima '+nf(n)+' g');}}
+  if(o.prot===prAuto(o.prmin,o.w)){var n2=prAuto(P.prmin,P.w);if(n2!==P.prot){P.prot=n2;ch.push('proteína alvo '+nf(n2,1)+' g/kg');}}
+  if(key==='w'&&o.water===waAuto(o.w)){var n3=waAuto(P.w);if(n3!==P.water){P.water=n3;ch.push('água '+nf(n3/1000,2)+' L');}}
+  if(key==='obj'&&o.obj!==P.obj){
+    var wasAuto=!(o.def>0)||o.def===dfAuto(P,o.obj)||(o.obj==='manter'&&['ganhar','perder','recomp'].some(function(x){return o.def===dfAuto(P,x);}));
+    if(P.obj!=='manter'&&wasAuto){var n4=dfAuto(P,P.obj);if(n4!==P.def){P.def=n4;ch.push((P.obj==='ganhar'?'superávit ':'déficit ')+nf(n4)+' kcal');}}
+  }
+  return ch;
+}
+function refreshHow(){
+  var el=$('#hcard');if(!el)return;
+  var dt=el.querySelector('details'),open=dt&&dt.open,t=document.createElement('div');t.innerHTML=howCalcHTML();
+  var n=t.firstChild;if(open)n.querySelector('details').open=true;el.replaceWith(n);
+}
+function refreshAjustes(){
+  var P=S.profile,a=document.activeElement;
+  ['prmin','prot','water','def'].forEach(function(k){var el=$('#p-'+k);if(el&&el!==a&&P[k]!=null)el.value=P[k];});
+  var m=$('#automsg');if(m)m.textContent=ui.autoMsg||'';
+  refreshHow();
+}
+function setP(t){
+  var P=S.profile,key=t.dataset.k,o={w:P.w,obj:P.obj,prmin:P.prmin,prot:P.prot,water:P.water,def:P.def};
+  setP0(t);
+  if(key==='w'||key==='obj'||key==='prmin'){
+    var ch=applyAuto(key,o);
+    if(ch.length)ui.autoMsg='Atualizei automaticamente: '+ch.join(', ')+'. O que você já tinha mudado à mão ficou como estava.';
+  }
+  refreshAjustes();
 }
 window.addEventListener('hashchange',render);
 
