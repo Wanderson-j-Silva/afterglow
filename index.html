@@ -1254,6 +1254,7 @@ var SLX={
   pullV:['pux','pxs','pxa','barra','rinv'],pullH:['rco','rba','remm','rcav','rhal','rinv'],rear:['face','crvi','sman','rot'],
   core:['pran','abdi','abdp','abdm','abdc','prl']
 };
+SLX.triO=['trif','tric'];
 var HEXTRA={push:['lateral','tri','fly'],pull:['bi','rear','pullH'],legs:['calf','curl','ext'],upper:['lateral','bi','tri'],lower:['calf','glute','ext'],full:['lateral','calf','rear']};
 var SPLITS={
   fb2:{n:'Corpo inteiro, 2 dias',d:2,k:['FBA','FBB'],t:'Cada grupo 2 vezes por semana com poucos treinos. Bom para começar ou para uma rotina apertada.'},
@@ -1603,8 +1604,10 @@ function pgAct(a,b){
 /* ---------- treino por músculos (escolhido no dia) ---------- */
 var MU=[['pei','Peito'],['cos','Costas'],['omb','Ombros'],['bic','Bíceps'],['tri','Tríceps'],['qua','Quadríceps'],['pos','Posterior de coxa'],['glu','Glúteos'],['pan','Panturrilha'],['abd','Abdômen']];
 var MUN={};MU.forEach(function(m){MUN[m[0]]=m[1];});
-var MU_SLOTS={pei:['pushH','pushI','fly'],cos:['pullV','pullH'],omb:['shoulder','lateral','rear'],bic:['bi'],tri:['tri'],qua:['quad','ext','uni'],pos:['hinge','curl'],glu:['glute','uni'],pan:['calf'],abd:['core']};
+var MU_SLOTS={pei:['pushH','pushI','fly','pushH'],cos:['pullV','pullH','pullV','pullH'],omb:['shoulder','lateral','rear','lateral'],bic:['bi','bi','bi'],tri:['tri','triO','tri'],qua:['quad','quad','ext','uni'],pos:['hinge','curl','curl','hinge'],glu:['glute','uni','glute','glute'],pan:['calf','calf'],abd:['core','core','core']};
 var MU_CAP={pei:4,cos:4,omb:4,bic:3,tri:3,qua:4,pos:3,glu:3,pan:2,abd:2};
+/* séries diretas por músculo numa sessão em que ele é o único foco (consenso de hipertrofia: cerca de 8 a 12 séries duras) */
+var MU_BASE={pei:12,cos:12,qua:12,pos:9,glu:9,omb:10,bic:8,tri:8,pan:7,abd:6};
 var MU_PRI=['qua','pos','glu','pei','cos','omb','tri','bic','pan','abd'];
 var MU_PRE=[['Peito e tríceps',['pei','tri']],['Costas e bíceps',['cos','bic']],['Peito e ombros',['pei','omb']],['Ombros e braços',['omb','bic','tri']],['Superiores',['pei','cos','omb','bic','tri']],['Pernas completas',['qua','pos','glu','pan']],['Posterior e glúteos',['pos','glu']],['Corpo inteiro',['qua','pos','pei','cos','omb','abd']]];
 function muGrp(m){return m==='ombp'?'omb':m;}
@@ -1626,34 +1629,99 @@ function muName(sel){
   var t=l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0];
   return (t.charAt(0).toUpperCase()+t.slice(1)).slice(0,40);
 }
-function muPick(m,n,used,v,P){
-  var sl=MU_SLOTS[m]||[],out=[],progress=true;
+function muPick(m,n,used,v,P,start){
+  var sl=MU_SLOTS[m]||[],out=[],bad=[],progress=true,L=sl.length;
+  if(!L)return out;
+  var off=(start||0)%L;
   while(out.length<n&&progress){
     progress=false;
-    for(var i=0;i<sl.length&&out.length<n;i++){var id=pickX(sl[i],v,P,used);if(id){used.push(id);out.push(id);progress=true;}}
+    for(var j=0;j<L&&out.length<n;j++){
+      var sname=sl[(j+off)%L],id=pickX(sname,v,P,used.concat(bad)),t=0;
+      /* só entra exercício cujo músculo principal é o que foi marcado */
+      while(id&&muGrp(exInfo({id:id}).m)!==m&&t<8){bad.push(id);id=pickX(sname,v,P,used.concat(bad));t++;}
+      if(id&&muGrp(exInfo({id:id}).m)===m){used.push(id);out.push(id);progress=true;}
+    }
+    off=0;
   }
   return out;
 }
-/* monta (ou ajusta) o treino do dia: mantém o que a pessoa já tem dos músculos que continuam marcados */
+/* plano de séries do dia: o volume total tem teto (a qualidade cai depois de ~20 a 25 séries duras numa sessão),
+   cada músculo divide esse teto, e quem já é treinado de forma indireta por outro marcado recebe menos séries diretas */
+function muPlan(sel,P,drop){
+  var n=sel.length,has=function(x){return sel.indexOf(x)>-1;};
+  var cap=n===1?13:(n===2?19:(n===3?22:24)),budget=Math.max(24,(P.sessMin>0?P.sessMin:60)-6);
+  var TS=Math.max(6,Math.min(cap,budget/2.6)),raw={},sum=0;
+  sel.forEach(function(m){
+    var r=MU_BASE[m];
+    if(m==='tri'&&(has('pei')||has('omb')))r*=0.75;
+    if(m==='bic'&&has('cos'))r*=0.75;
+    if(m==='omb'&&has('pei'))r*=0.85;
+    if(m==='glu'&&has('qua'))r*=0.85;
+    raw[m]=r;sum+=r;
+  });
+  var f=sum>TS?TS/sum:1,sets={},cnt={},solo=n===1;
+  sel.forEach(function(m){
+    sets[m]=raw[m]*f;
+    var c=Math.ceil(sets[m]/3.6-0.05);
+    c=Math.max(1,Math.min(MU_CAP[m]+(solo?1:0),c))-((drop&&drop[m])||0);
+    cnt[m]=Math.max(1,c);
+  });
+  return {sets:sets,cnt:cnt,TS:TS};
+}
+function muSig(P){return [P.equip,P.level,P.sessMin,P.care?1:0].join('|');}
+function muOk(e,P){var l=EXD[e.id];if(!l)return true;return l.eq.indexOf(EQL[P.equip]||'g')>-1&&(l.lv||0)<=lvIdx(P)&&(l.mx==null||lvIdx(P)<=l.mx);}
+/* monta (ou ajusta) o treino do dia: mantém o que a pessoa já trocou dos músculos que continuam marcados */
 function muBuild(av,P){
-  var lv=lvIdx(P),sel=av.mu.slice(),budget=Math.max(24,(P.sessMin>0?P.sessMin:60)-6),target=Math.max(2,Math.min(12,Math.round(budget/7.5)));
-  av.ex=av.ex.filter(function(e){return sel.indexOf(muGrp(exInfo(e).m))>-1;});
-  var used=av.ex.map(function(e){return e.id;}),have={},cnt={};
+  var lv=lvIdx(P),sel=av.mu.slice(),order=MU_PRI.filter(function(m){return sel.indexOf(m)>-1;});
+  av.drop=av.drop||{};
+  var plan=muPlan(sel,P,av.drop),per={};
+  /* 1) fica o que ainda serve: músculo marcado, equipamento e nível compatíveis, e até a cota do músculo */
+  var kept=[];
+  av.ex.forEach(function(e){
+    var m=muGrp(exInfo(e).m);
+    if(sel.indexOf(m)<0||!muOk(e,P))return;
+    per[m]=(per[m]||0)+1;
+    if(per[m]<=plan.cnt[m])kept.push(e);
+  });
+  av.ex=kept;
+  var used=av.ex.map(function(e){return e.id;}),have={};
   sel.forEach(function(m){have[m]=0;});
   av.ex.forEach(function(e){have[muGrp(exInfo(e).m)]++;});
-  var order=MU_PRI.filter(function(m){return sel.indexOf(m)>-1;}),solo=sel.length===1;
-  order.forEach(function(m){cnt[m]=1;});
-  var left=target-sel.length,grew=true;
-  while(left>0&&grew){grew=false;order.forEach(function(m){if(left>0&&cnt[m]<(MU_CAP[m]+(solo?1:0))){cnt[m]++;left--;grew=true;}});}
   av.miss=[];
+  /* 2) completa o que falta, do exercício mais composto para o mais isolado */
   order.forEach(function(m){
-    var need=Math.max(0,cnt[m]-have[m]);if(!need)return;
-    var got=muPick(m,need,used,av.v||0,P);
+    var need=Math.max(0,plan.cnt[m]-have[m]);if(!need)return;
+    var got=muPick(m,need,used,av.v||0,P,have[m]);
     got.forEach(function(id){var r=rxs(id,lv,P.equip,'equil');av.ex.push({id:id,s:r[0],lo:r[1],hi:r[2],u:r[3]});});
     if(!have[m]&&!got.length)av.miss.push(MUN[m]);
   });
   av.ex.sort(function(a,b){return MU_PRI.indexOf(muGrp(exInfo(a).m))-MU_PRI.indexOf(muGrp(exInfo(b).m));});
-  av.n=muName(sel);
+  /* 3) ajusta as séries de cada exercício à cota do músculo */
+  var cnt2={};av.ex.forEach(function(e){var m=muGrp(exInfo(e).m);cnt2[m]=(cnt2[m]||0)+1;});
+  av.vol={};var tot=0;
+  av.ex.forEach(function(e){
+    var m=muGrp(exInfo(e).m);
+    if(e.u!=='s'&&e.id!=='barra')e.s=Math.max(2,Math.min(4,Math.round(plan.sets[m]/cnt2[m])));
+    av.vol[m]=(av.vol[m]||0)+e.s;tot+=e.s;
+  });
+  av.tot=tot;
+  av.n=muName(sel);av.sig=muSig(P);
+}
+function muVolNote(av){
+  var sel=av.mu,has=function(x){return sel.indexOf(x)>-1;},parts=MU.filter(function(m){return av.vol&&av.vol[m[0]];}).map(function(m){return m[1]+' '+av.vol[m[0]];});
+  if(!parts.length)return '';
+  var ind=[];
+  if(has('tri')&&(has('pei')||has('omb')))ind.push('o tríceps já trabalha nos exercícios de empurrar');
+  if(has('bic')&&has('cos'))ind.push('o bíceps já trabalha nas remadas e puxadas');
+  if(has('omb')&&has('pei'))ind.push('a parte da frente do ombro já trabalha no supino');
+  if(has('glu')&&has('qua'))ind.push('o glúteo já trabalha nos agachamentos');
+  return 'Séries por músculo hoje: '+parts.join(' · ')+' (total '+av.tot+').'+(ind.length?' Há menos séries diretas onde '+ind.join(' e ')+'.':'')+' O volume tem teto para a qualidade das séries não cair.';
+}
+/* se o equipamento, o nível ou o tempo de treino mudaram, o treino de hoje e dos próximos dias se refaz */
+function muSync(k){
+  var av=muAvOf(k),P=S.profile;
+  if(!av||!av.mu.length||av.sig===muSig(P))return;
+  muBuild(av,P);saveDay(k);
 }
 function muStart(k){
   var d=edit(k);
@@ -1671,11 +1739,11 @@ function muAct(a,b){
     muBuild(av,P);saveDay(k);render();return;
   }
   if(a==='mupre'){
-    var pr=MU_PRE[+b.dataset.v];if(!pr)return;av.mu=pr[1].slice();av.ex=[];av.v=0;muBuild(av,P);saveDay(k);render();return;
+    var pr=MU_PRE[+b.dataset.v];if(!pr)return;av.mu=pr[1].slice();av.ex=[];av.v=0;av.drop={};muBuild(av,P);saveDay(k);render();return;
   }
-  if(a==='mureset'){av.v=(av.v||0)+1;av.ex=[];muBuild(av,P);saveDay(k);render();return;}
+  if(a==='mureset'){av.v=(av.v||0)+1;av.ex=[];av.drop={};muBuild(av,P);saveDay(k);render();return;}
   if(a==='muxdel'){
-    var eid=b.dataset.e;av.ex=av.ex.filter(function(x){return x.id!==eid;});
+    var eid=b.dataset.e,gone=av.ex.filter(function(x){return x.id===eid;})[0];if(gone){av.drop=av.drop||{};var gm=muGrp(exInfo(gone).m);av.drop[gm]=(av.drop[gm]||0)+1;}av.ex=av.ex.filter(function(x){return x.id!==eid;});
     var left={};av.ex.forEach(function(x){left[muGrp(exInfo(x).m)]=1;});
     av.mu=av.mu.filter(function(m){return left[m];});av.n=muName(av.mu);saveDay(k);render();return;
   }
@@ -2199,6 +2267,7 @@ function viewTreino(){
   if(ss&&!(ss.mu&&!ss.ex.length)){
   h+='<section class="card focus"><div class="eyebrow">'+esc(ss.sub)+'</div><h2>'+esc(ss.n)+'</h2>';
   if(tm)h+='<p class="note" role="status" style="color:var(--cyan);margin:0 0 10px">'+esc(tm)+'</p>';
+  if(inMu&&mAv&&mAv.vol&&ss.ex.length)h+='<p class="note" style="margin:0 0 12px">'+esc(muVolNote(mAv))+'</p>';
   if(ss.t==='gym'){
     ss.ex.forEach(function(e){
       var rr=e.hi?(e.lo===e.hi?e.lo:e.lo+'–'+e.hi):'limite −1 a −2';
@@ -2468,7 +2537,7 @@ function howCalcHTML(){
   h+=row('Gordura',nf(P.fat,1)+' g/kg = '+nf(R.fat)+' g/dia','Acima do piso de cerca de 0,5 g/kg das recomendações usuais. O carboidrato completa as calorias que sobram.','c');
   h+=row('Água',nf(P.water)+' ml/dia','Regra de bolso, perto de 35 ml por kg. A necessidade real muda com calor, suor e dieta. Sede e urina clara são bons guias.','r');
   h+=row('Séries, repetições e progressão','','Faixas de 6 a 12 repetições, cada músculo 2 vezes por semana e volume semanal de séries seguem o consenso de hipertrofia (Schoenfeld). Subir 2,5 a 5% da carga ao bater o topo das repetições é a "progressão dupla", prática consagrada, mas sem um estudo único por trás.','e');
-  h+=row('Treino por músculos','','Tempo de cerca de 7,5 min por exercício, limite de exercícios por músculo e ordem de prioridade são escolhas de design do app.','r');
+  h+=row('Treino por músculos','','O volume do dia tem teto (cerca de 13 séries para um músculo, até 24 com vários), porque a qualidade cai com muitas séries duras. Cada músculo divide esse teto, e quem já é treinado de forma indireta por outro marcado (tríceps no supino, bíceps nas remadas) recebe menos séries diretas. Escolha e ordem seguem a prática comum de quem treina hipertrofia: exercício composto primeiro, isolados depois, peito em ângulos diferentes, elevação lateral para o ombro, tríceps com a cabeça longa trabalhada acima da cabeça. Os limites exatos são escolhas de design do app.','e');
   h+=row('Alimentos','','Valores por 100 g aproximados das tabelas TACO e USDA. Marcas e preparo mudam os números, então edite o que não bater.','c');
   h+=row('XP, níveis, patentes e conquistas','','Game design para dar motivação. Não medem saúde nem desempenho.','j');
   h+=row('Bonequinhos de execução','','Mostram o padrão geral de cada movimento. Não avaliam a sua técnica.','j');
@@ -2607,6 +2676,7 @@ var ALIAS={hoje:'sistema',progresso:'evolucao',dieta:'ajustes'};
 function route(){var h=(location.hash||'#sistema').slice(1);h=ALIAS[h]||h;return VIEWS[h]?h:'sistema';}
 function render(){
   var r=route();if(r!=='ajustes')ui.autoMsg='';
+  if(S.profile.setup&&ui.cur&&ui.cur>=dkey(new Date()))muSync(ui.cur);
   if(!S.profile.setup){$('#tabs').innerHTML='';$('#view').innerHTML=viewSetup();setSync(syncState);renderModal();return;}
   $('#tabs').innerHTML=TABS.map(function(id){var on=id===r||(id==='treino'&&r==='programa');return '<a href="#'+id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'><b>✱</b><span>'+VIEWS[id][0]+'</span></a>';}).join('');
   $('#view').innerHTML=VIEWS[r][1]();
