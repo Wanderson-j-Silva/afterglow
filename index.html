@@ -499,12 +499,67 @@ var F0=[
 ['chuchu','Chuchu cozido',19,0.4,4.8,0,0,''],['beterraba','Beterraba cozida',32,1.3,7.2,0.1,0,''],
 ['mel','Mel',309,0.4,84,0,0,''],['acucar','Açúcar',387,0,99.5,0,0,'']
 ];
+/* mais alimentos (valores aproximados por 100 g, TACO e USDA) */
+F0=F0.concat([
+['arrozpar','Arroz parboilizado cozido',123,2.5,26,0.3,0,''],['macint','Macarrão integral cozido',124,5.3,26.5,0.5,0,''],
+['nhoque','Nhoque de batata cozido',130,3.2,27,0.5,0,''],['polenta','Polenta cozida',70,1.6,15,0.4,0,''],
+['milho','Milho verde cozido',96,3.4,21,1.5,0,''],['pipoca','Pipoca sem óleo',387,13,78,4.5,0,''],
+['granola','Granola',420,10,65,14,0,''],['cereal','Cereal de milho (flocos)',370,7,84,0.9,0,''],
+['paosirio','Pão sírio',275,9,55,1.2,60,'un'],['torrada','Torrada integral',390,12,70,7,0,''],
+['wrap','Tortilha de trigo (wrap)',310,8.5,52,7,50,'un'],['batataass','Batata inglesa assada',93,2.5,21,0.1,0,''],
+['pure','Purê de batata',88,1.9,14.5,2.7,0,''],['bananat','Banana-da-terra cozida',128,1.4,33.7,0.2,0,''],
+['quinoa','Quinoa cozida',120,4.4,21.3,1.9,0,''],['ervilha','Ervilha cozida',84,5.4,15.6,0.2,0,''],
+['feijaob','Feijão branco cozido',139,9.7,25,0.4,0,''],['soja','Soja cozida (grão)',173,16.6,9.9,9,0,''],
+['homus','Homus (pasta de grão-de-bico)',166,7.9,14.3,9.6,15,'colher'],
+['coxa','Frango coxa assada sem pele',172,28,0,5.7,0,''],['frangod','Frango desfiado cozido',165,31,0,3.6,0,''],
+['peru','Peito de peru (fatiado)',104,17,2.5,2.5,15,'fatia'],['presunto','Presunto magro (fatia)',129,18,1.5,5,15,'fatia'],
+['carnemoida','Carne moída refogada',212,27,0,11,0,''],['acem','Acém cozido',215,27.3,0,10.9,0,''],
+['coxao','Coxão mole cozido',219,32,0,8.9,0,''],['maminha','Maminha grelhada',230,29.5,0,11.5,0,''],
+['picanha','Picanha grelhada',289,27.5,0,19.5,0,''],['lombo','Lombo suíno assado',210,30,0,9,0,''],
+['figado','Fígado bovino grelhado',225,29,4.2,9,0,''],['linguica','Linguiça de frango grelhada',200,18,1,14,0,''],
+['camarao','Camarão cozido',99,24,0.2,0.3,0,''],['pescada','Pescada cozida',104,21,0,1.5,0,''],
+['bacalhau','Bacalhau cozido (dessalgado)',130,29,0,1.3,0,''],['atumf','Atum fresco grelhado',184,29.9,0,6.3,0,''],
+['truta','Truta grelhada',168,23,0,7.7,0,''],
+['ovofrito','Ovo frito',240,15.6,1.2,19,46,'un'],['omelete','Omelete simples',155,11,1.1,12,0,''],
+['prato','Queijo prato',360,22.7,1.9,29,15,'fatia'],['parmesao','Queijo parmesão ralado',453,35.6,1.7,33.5,5,'colher'],
+['requeijao','Requeijão cremoso',257,9.6,2.4,23.4,30,'colher'],['creamch','Cream cheese',342,6,4,34,20,'colher'],
+['coalho','Queijo coalho grelhado',311,21,2.1,24.9,0,''],['iogdes','Iogurte desnatado',41,4,5.8,0.3,170,'pote'],
+['skyr','Skyr ou iogurte proteico',63,11,4,0.2,0,''],['leitesoja','Leite de soja',43,3.3,4,1.8,200,'copo'],
+['leiteamend','Leite de amêndoas sem açúcar',15,0.6,0.3,1.1,200,'copo'],['leitepo','Leite em pó integral',497,26,38,27,0,''],
+['albumina','Albumina (clara em pó)',357,80,5,0.3,30,'scoop'],['proveg','Proteína vegetal em pó (ervilha)',380,75,8,6,30,'scoop'],
+['caseina','Caseína em pó',370,78,6,2,30,'scoop'],['barraprot','Barra de proteína',380,30,35,12,45,'un'],
+['tempeh','Tempeh',193,20,7.6,10.8,0,''],['seitan','Seitan',120,21,4,2,0,''],
+['nozes','Nozes',654,15.2,13.7,65.2,5,'un'],['caju','Castanha de caju',553,18.2,30.2,43.9,3,'un'],
+['pistache','Pistache',560,20,28,45,0,''],['avela','Avelã',628,15,17,61,0,''],
+['chia','Semente de chia',486,16.5,42,30.7,12,'colher'],['linhaca','Semente de linhaça',534,18.3,28.9,42.2,10,'colher'],
+['girassol','Semente de girassol',584,20.8,20,51.5,0,''],['abobora_s','Semente de abóbora',559,30,11,49,0,''],
+['cocoralado','Coco ralado sem açúcar',660,6.9,24,64.5,0,''],['oleococo','Óleo de coco',862,0,0,100,13,'colher'],
+['maionese','Maionese',302,0.6,4.1,32,15,'colher'],['cremeleite','Creme de leite',221,2.2,3.3,22.5,20,'colher'],
+['azeitona','Azeitona verde',145,1,3.8,15.3,0,''],['chocoleite','Chocolate ao leite',535,7.7,59,30,10,'quadrado'],
+['cacau','Cacau em pó',228,19.6,57.9,13.7,5,'colher'],['geleia','Geleia de frutas',250,0.4,65,0.1,20,'colher'],
+['docedeleite','Doce de leite',306,5.5,59,7,20,'colher'],['leitecond','Leite condensado',321,7.9,54.4,8.7,20,'colher'],
+['pera','Pera',57,0.4,15.2,0.1,160,'un'],['pessego','Pêssego',39,0.9,9.5,0.3,0,''],['kiwi','Kiwi',61,1.1,14.7,0.5,70,'un'],
+['goiaba','Goiaba',54,1.1,13,0.4,0,''],['maracuja','Maracujá (polpa)',68,2,12.3,2.1,0,''],['melao','Melão',29,0.7,7.5,0,0,''],
+['ameixa','Ameixa',46,0.7,11.4,0.3,0,''],['tangerina','Tangerina (mexerica)',44,0.8,11.1,0.1,0,''],['caqui','Caqui',71,0.5,19.3,0.1,0,''],
+['figo','Figo',74,0.8,19.2,0.3,0,''],['mirtilo','Mirtilo',57,0.7,14.5,0.3,0,''],['framboesa','Framboesa',52,1.2,11.9,0.7,0,''],
+['pitaya','Pitaya',50,1.1,11,0.4,0,''],['uvapassa','Uva-passa',299,3.1,79,0.5,0,''],['tamara','Tâmara',282,2.5,75,0.4,24,'un'],
+['banananan','Banana nanica',92,1.4,23.8,0.1,100,'un'],['acerola','Acerola',33,0.9,8,0.2,0,''],
+['sucouva','Suco de uva integral',60,0.4,14.7,0.1,200,'copo'],['cafe','Café coado sem açúcar',2,0.1,0,0,50,'xícara'],
+['isotonico','Isotônico',24,0,6,0,500,'garrafa'],['cerveja','Cerveja',43,0.5,3.6,0,350,'lata'],['vinho','Vinho tinto',85,0.1,2.6,0,150,'taça'],
+['alface','Alface',15,1.4,2.9,0.2,0,''],['rucula','Rúcula',25,2.6,3.7,0.7,0,''],['espinafre','Espinafre cozido',23,3,3.8,0.3,0,''],
+['couveflor','Couve-flor cozida',23,1.8,4.1,0.5,0,''],['vagem','Vagem cozida',35,1.9,7.9,0.3,0,''],['pepino','Pepino',15,0.7,3.6,0.1,0,''],
+['pimentao','Pimentão',26,1,6,0.2,0,''],['cebola','Cebola',40,1.1,9.3,0.1,0,''],['berinjela','Berinjela cozida',35,0.8,8.7,0.2,0,''],
+['repolho','Repolho cozido',29,1.2,6.2,0.1,0,''],['abobora','Abóbora cozida',48,1.4,10.8,0.7,0,''],['quiabo','Quiabo cozido',22,1.9,4.5,0.3,0,''],
+['cogumelo','Cogumelo (champignon) cozido',28,2.2,5.3,0.3,0,''],['palmito','Palmito',28,2.5,4.3,0.5,0,''],['legumes','Legumes cozidos variados',40,1.5,8,0.3,0,''],
+['pizza','Pizza (fatia média)',266,11,33,10,110,'fatia'],['molhotom','Molho de tomate',32,1.4,6.8,0.3,0,''],['maltodex','Maltodextrina',380,0,95,0,0,'']
+]);
 var F0M={};F0.forEach(function(r){F0M[r[0]]={n:r[1],k:r[2],p:r[3],c:r[4],f:r[5],u:r[6],un:r[7]};});
 
 var XI=6,XNAME='Extras e petiscos';/* o bloco de extras tem índice fixo, as refeições ocupam 0 a N-1 */
 var MEALSET={3:['Café da manhã','Almoço','Jantar'],4:['Café da manhã','Almoço','Lanche da tarde','Jantar'],5:['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar'],6:['Café','Lanche da manhã','Almoço','Pré ou pós-treino','Jantar','Ceia']};
 /* etiquetas dos alimentos para restrições: c carne, p peixe, o ovo, l leite e derivados, g glúten, x outro produto animal */
 var FT={frango:'c',sobrecoxa:'c',patinho:'c',alcatra:'c',file:'c',tilapia:'p',salmao:'p',atum:'p',sardinha:'p',ovo:'o',clara:'o',queijo:'l',mussarela:'l',cottage:'l',ricota:'l',iogurte:'l',grego:'l',leite:'l',leiteint:'l',whey:'l',manteiga:'l',paoqueijo:'lo',macarrao:'g',pao:'g',paoforma:'g',aveia:'g',bolacha:'g',mel:'x'};
+Object.assign(FT,{coxa:'c',frangod:'c',peru:'c',presunto:'c',carnemoida:'c',acem:'c',coxao:'c',maminha:'c',picanha:'c',lombo:'c',figado:'c',linguica:'c',camarao:'p',pescada:'p',bacalhau:'p',atumf:'p',truta:'p',ovofrito:'o',omelete:'o',prato:'l',parmesao:'l',requeijao:'l',creamch:'l',coalho:'l',iogdes:'l',skyr:'l',leitepo:'l',albumina:'o',caseina:'l',barraprot:'l',maionese:'o',cremeleite:'l',chocoleite:'l',docedeleite:'l',leitecond:'l',macint:'g',nhoque:'g',granola:'g',paosirio:'g',torrada:'g',wrap:'g',seitan:'g',cerveja:'g',pizza:'gl'});
 var TAGN={c:'carne',p:'peixe',o:'ovo',l:'leite ou derivado',g:'glúten',x:'produto de origem animal'};
 var DIETS=[['vegetariano','Vegetariano (sem carne e peixe)','cp'],['vegano','Vegano','cpolx'],['sem_lactose','Sem lactose','l'],['sem_gluten','Sem glúten','g'],['sem_ovo','Sem ovo','o']];
 function it(k,g){return {k:k,g:g};}
