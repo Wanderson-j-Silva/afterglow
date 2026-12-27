@@ -424,6 +424,14 @@ details.txadd summary{font:650 14px var(--fh);color:var(--cyan);padding:8px 0}
 .tsec>summary{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;font:650 14px var(--fd)}
 .tsec{min-width:0;max-width:100%}.tsec[open]{flex:1 1 100%}.tsec[open]>summary{border-color:var(--sig)}
 .tpan{border-bottom:1px solid var(--line);padding:4px 0 16px;margin-top:8px;min-width:0}
+.plq{font:650 15px var(--fh);margin:18px 0 10px}.eyebrow+.plq{margin-top:6px}.sec>.plq:first-of-type{margin-top:4px}
+.plrec{font:600 11.5px var(--fd);color:var(--cyan);border:1px solid rgba(45,226,230,.38);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.plprev{list-style:none;margin:10px 0 0;padding:0}.plprev li{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}.plprev b{flex:0 0 34px;color:#ff9bd0}
+.txo.plo{align-items:flex-start}.plo small{display:block;margin-top:3px;font-size:12.5px;line-height:1.45}.plo.on{border-color:var(--sig)}
+.plvw{margin-bottom:14px}
+.pld{border-top:1px solid var(--line)}.pld .xt{min-height:54px;gap:12px}.pld.open .chev{transform:rotate(90deg)}.pld .xn{font-size:14.5px;line-height:1.35}.pld .xn.off{color:var(--dim)}
+.plw{flex:0 0 38px}.plw b{display:block;font:650 14px var(--fh)}.plw small{font-size:12px;color:var(--dim)}.pld.td .plw b,.pld.td .plw small{color:var(--cyan)}.pld.pa .xn,.pld.pa .plw{opacity:.6}
+.pled{padding:4px 0 18px}.pled .lbl{font-size:12.5px;color:var(--dim)}
 .tdone{width:100%;min-height:50px;margin-top:16px}
 .xopt{margin-top:12px}.xopt summary,.focus>details.more>summary{min-height:36px;display:flex;align-items:center;gap:6px}
 .xopt summary::before,.focus>details.more:not(.txadd)>summary::before{content:"+";color:#ff86c6}.xopt[open]>summary::before,.focus>details.more:not(.txadd)[open]>summary::before{content:"−"}
@@ -671,7 +679,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.27-f';
+var APPV='2026.12.27-g';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -3391,17 +3399,27 @@ function plRepeatWeek(){
     var d=S.days[dst];if(d&&d.ws&&Object.keys(d.ws).length)continue;
     var e=tp.days[src];plSet(dst,e?JSON.parse(JSON.stringify(e)):null);n++;
   }
-  saveProfile();pl.msg='Repeti a semana de '+fmtD(mon)+' nas próximas '+pl.rep+' semanas.';
+  saveProfile();pl.msg='Repeti a semana de '+fmtD(mon)+(pl.rep>1?' nas próximas '+pl.rep+' semanas.':' na próxima semana.');
 }
 function plAct(a,b){
-  var pl=plS(),tp=tpOf(),v=b.dataset.v,k=pl.sel;
-  if(a==='plgo'){location.hash='#planejar';return;}
+  var pl=plS(),tp=tpOf(),v=b.dataset.v,k=pl.sel,cf=pl.cf===a,sec=ui.sec||(ui.sec={});
+  pl.cf=null;
+  if(a==='plmu'||a==='plpre'||a==='plrest'){if(!plFuture())pl.man=true;}/* montando à mão: a tela não troca de lugar no meio */
+  if(a==='plvw'){pl.vw=v;render();return;}
+  if(a==='plweek'){pl.sel=dkey(addDays(pkey(k),7*+v));pl.m=pl.sel.slice(0,7);pl.ed=false;render();return;}
+  if(a==='plgo'){pl.man=false;location.hash='#planejar';return;}
   if(a==='plmonth'){var p=pl.m.split('-'),d=new Date(+p[0],+p[1]-1+(+v),1);pl.m=dkey(d).slice(0,7);render();return;}
-  if(a==='plsel'){pl.sel=b.dataset.d;render();return;}
+  if(a==='plsel'){var nk=b.dataset.d;pl.ed=!(pl.ed&&nk===k);pl.sel=nk;if(pl.vw!=='mes')pl.m=nk.slice(0,7);render();return;}
   if(a==='plst'){tp.st=v==='enh'?'enh':'nat';saveProfile();render();return;}
   if(a==='plwd'){var w=plWd().slice(),i=w.indexOf(+v);if(i>-1)w.splice(i,1);else w.push(+v);w.sort();pl.wd=w;render();return;}
   if(a==='plsp'){pl.sp=v;render();return;}
-  if(a==='plapply'){plApplySplit();render();return;}
+  if(a==='plapply'){
+    if(plFuture()&&!cf){pl.cf=a;render();return;}
+    plApplySplit();pl.man=false;pl.ed=false;sec.plb=false;sec.plw=false;
+    /* mostra a semana do primeiro treino, não a de hoje se ela já acabou */
+    var t0=dkey(new Date());Object.keys(tp.days).sort().some(function(x){if(x>=t0&&!tp.days[x].r){pl.sel=x;pl.m=x.slice(0,7);return true;}return false;});
+    render();window.scrollTo(0,0);return;
+  }
   if(a==='plmu'){
     var e=tp.days[k]&&tp.days[k].mu?{mu:tp.days[k].mu.slice()}:{mu:[]},i2=e.mu.indexOf(v);
     if(i2>-1)e.mu.splice(i2,1);else e.mu.push(v);
@@ -3410,16 +3428,21 @@ function plAct(a,b){
   if(a==='plpre'){var pr=MU_PRE[+v];if(pr)plSet(k,{mu:pr[1].slice()});saveProfile();render();return;}
   if(a==='plrest'){plSet(k,{r:1});saveProfile();render();return;}
   if(a==='plclr'){plSet(k,null);saveProfile();render();return;}
-  if(a==='plrep'){plRepeatWeek();render();return;}
+  if(a==='plrep'){
+    var end=dkey(addDays(pkey(plMon(k)),6+7*pl.rep)),su=dkey(addDays(pkey(plMon(k)),6)),t1=dkey(new Date());
+    if(!cf&&Object.keys(tp.days).some(function(x){return x>su&&x<=end&&x>=t1;})){pl.cf=a;render();return;}
+    plRepeatWeek();render();return;}
   if(a==='plopen'){ui.cur=k;location.hash='#treino';return;}
   if(a==='plclrall'){
+    if(!cf){pl.cf=a;render();return;}
+    pl.man=false;pl.ed=false;
     Object.keys(tp.days).forEach(function(x){if(x>=dkey(new Date()))plSet(x,null);});
-    saveProfile();pl.msg='Limpei o planejamento de hoje em diante.';render();return;
+    saveProfile();pl.msg='Limpei o planejamento de hoje em diante.';render();window.scrollTo(0,0);return;
   }
 }
 function planChange(t){
   var f=t.dataset.f,pl=plS();
-  if(f==='plrep'){pl.rep=clamp(parseInt(t.value,10)||4,1,52);render();return;}
+  if(f==='plrep'){pl.cf=null;pl.rep=clamp(parseInt(t.value,10)||4,1,52);render();return;}
   if(f.indexOf('pd')===0){pdChange(t);return;}
   if(f.indexOf('sx')===0){sxChange(t);return;}
 }
@@ -3450,40 +3473,87 @@ function plCalHTML(){
   }
   return h+'</div>';
 }
-function viewPlano(){
-  var P=S.profile,pl=plS(),tp=tpOf(),wd=plWd(),sg=plSuggest(wd.length,P),h='';
-  h+='<div class="datebar"><div><div class="eyebrow">Treino</div><h1>Planejar treino</h1></div><a class="ghost" href="#treino">‹ Treino</a></div>';
-  if(pl.msg){h+='<p class="note" role="status" style="color:var(--cyan)">'+esc(pl.msg)+'</p>';pl.msg='';}
-  h+='<section class="card"><div class="eyebrow">Seu perfil</div><div class="chips"><button type="button" class="chip'+(tp.st==='nat'?' on':'')+'" data-a="plst" data-v="nat" aria-pressed="'+(tp.st==='nat')+'">Natural</button><button type="button" class="chip'+(tp.st==='enh'?' on':'')+'" data-a="plst" data-v="enh" aria-pressed="'+(tp.st==='enh')+'">Uso hormônios (com médico)</button></div>';
-  h+='<p class="note">'+(tp.st==='enh'?'O treino sobe um pouco o volume por músculo e aceita mais frequência, porque a recuperação costuma comportar. <b>O app não sugere dose nem protocolo de hormônio</b>: isso é com o médico e com exames de acompanhamento.':'Treino natural: o volume por sessão tem teto para a qualidade das séries não cair e os grupos pedem cerca de 48 horas de descanso.')+' Objetivo atual: '+esc(OBJ[P.obj]||'')+' · nível '+esc({ini:'iniciante',int:'intermediário',ava:'avançado'}[P.level]||'')+'. Mude em Ajustes.</p></section>';
-  h+='<section class="card"><div class="eyebrow">Sugestão do app</div><div class="lbl" style="margin-bottom:6px">Dias de treino na semana</div><div class="chips dows" role="group" aria-label="Dias de treino">'+[1,2,3,4,5,6,0].map(function(i){var on=wd.indexOf(i)>-1;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plwd" data-v="'+i+'" aria-pressed="'+on+'">'+PL_DOW[i]+'</button>';}).join('')+'</div>';
-  h+='<p class="sub" style="margin:12px 0 6px"><b>'+esc(PL_SPL[sg.id].n)+'</b> (recomendada para '+wd.length+' dias). '+esc(sg.why)+'</p>';
-  h+='<div class="lbl" style="margin:10px 0 6px">Divisão</div><div class="hscroll plch"><button type="button" class="chip'+(pl.sp==='auto'?' on':'')+'" data-a="plsp" data-v="auto">Recomendada</button>'+PL_ORDER.map(function(id){return '<button type="button" class="chip'+(pl.sp===id?' on':'')+'" data-a="plsp" data-v="'+id+'">'+esc(PL_SPL[id].n.replace(/, \d dias.*/,'').replace(/ \(ABC\)/,''))+' · '+PL_SPL[id].d+'d</button>';}).join('')+'</div>';
-  var cur=pl.sp==='auto'?sg.id:pl.sp;h+='<p class="note">'+esc(PL_SPL[cur].t)+(PL_SPL[cur].d!==wd.length?' <span style="color:var(--warn)">Esta divisão tem '+PL_SPL[cur].d+' dias e você marcou '+wd.length+': a sequência se repete na ordem.</span>':'')+'</p>';
-  h+='<div class="fields" style="max-width:300px;margin-top:10px"><label class="fld"><span>Planejar por quantas semanas</span><select data-f="plrep">'+[1,2,4,8,12,16,24,36,52].map(function(n){return '<option value="'+n+'"'+(pl.rep===n?' selected':'')+'>'+n+' semana'+(n>1?'s':'')+(n>=4?' (~'+Math.round(n/4.345)+' mês'+(Math.round(n/4.345)>1?'es':'')+')':'')+'</option>';}).join('')+'</select></label></div>';
-  h+='<div class="chips" style="margin-top:12px"><button type="button" class="btn" data-a="plapply">Montar o planejamento a partir de hoje</button><button type="button" class="ghost" data-a="plclrall">Limpar o planejado</button></div><p class="note">Isso preenche cada dia com os músculos da divisão e marca os outros como descanso. Depois você ajusta qualquer dia no calendário. Dias já treinados não mudam.</p></section>';
-    h+='<section class="card"><div class="eyebrow">Treinos e exercícios</div><p class="sub" style="margin:0 0 10px">Quer definir você mesmo quais treinos existem (A, B, C…) e os exercícios de cada um? Edite o seu programa e veja o parecer sobre volume e frequência.</p><button type="button" class="ghost" data-a="pgopen">✱ '+(S.profile.prog?'Meu programa: editar e ver o parecer':'Montar meu programa de treino')+'</button></section>';
-h+='<section class="card"><div class="eyebrow">Calendário</div>'+plCalHTML();
-  var k=pl.sel,e=tp.days[k];
-  h+='<div class="subf" style="margin-top:14px"><div class="lbl">'+esc(pkey(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+(e?(' · '+(e.r?'descanso':esc(plLabel(e)))):' · sem planejamento')+'</div>';
-  h+='<div class="mgrid" role="group" aria-label="Músculos do dia">'+MU.map(function(m){var on=e&&e.mu&&e.mu.indexOf(m[0])>-1;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plmu" data-v="'+m[0]+'" aria-pressed="'+!!on+'">'+esc(m[0]==='pos'?'Posterior':m[1])+'</button>';}).join('')+'</div>';
-  h+='<div class="lbl" style="margin-top:12px">Atalhos</div><div class="hscroll">'+MU_PRE.map(function(x,i){return '<button type="button" class="ghost" data-a="plpre" data-v="'+i+'">'+esc(x[0])+'</button>';}).join('')+'</div>';
-  h+='<div class="chips" style="margin-top:12px"><button type="button" class="ghost" data-a="plrest">Descanso</button><button type="button" class="ghost" data-a="plclr">Limpar o dia</button><button type="button" class="ghost" data-a="plopen">Abrir o treino deste dia</button></div>';
-  h+='<div class="chips" style="margin-top:12px;align-items:center"><button type="button" class="ghost" data-a="plrep">Repetir esta semana nas próximas '+pl.rep+' semana'+(pl.rep>1?'s':'')+'</button></div></div>';
-  /* análise da semana do dia selecionado */
-  var mon=plMon(k),an=plAnalyze(mon);
-  h+='<div class="subf" style="margin-top:14px"><div class="lbl">Análise da semana de '+esc(fmtD(mon))+'</div>';
-  if(!an.n)h+='<p class="note">Nenhum treino planejado nesta semana.</p>';
-  else{
-    h+='<p class="sub" style="margin:6px 0"><b>'+esc(an.name)+'</b>. O app entendeu isso pelos músculos que você pôs em cada dia.</p><p class="note mono">Frequência por semana: '+MU.filter(function(m){return an.freq[m[0]];}).map(function(m){return m[1]+' '+an.freq[m[0]]+'×';}).join(' · ')+'</p>';
-    an.warn.forEach(function(w){h+='<p class="note warn">⚠ '+esc(w)+'</p>';});
-    an.tips.forEach(function(w){h+='<p class="note">'+esc(w)+'</p>';});
-    if(!an.warn.length&&!an.tips.length)h+='<p class="note" style="color:var(--cyan)">Frequência e descanso estão bons para esta semana.</p>';
+/* há algo planejado de hoje em diante? */
+function plFuture(){var t=dkey(new Date()),d=tpOf().days;return Object.keys(d).filter(function(k){return k>=t;}).length;}
+function plNames(mu){return (mu||[]).map(function(m){return m==='pos'?'Posterior':(MUN[m]||m);}).map(function(n,i){return i?n.toLowerCase():n;}).join(', ');}
+function plWeekName(mon){
+  var n=Math.round((pkey(mon)-pkey(plMon(dkey(new Date()))))/6048e5);
+  return n===0?'Esta semana':n===1?'Próxima semana':n===-1?'Semana passada':'Semana de '+fmtD(mon);
+}
+/* pede um segundo toque antes de apagar ou trocar o que já está planejado */
+function plAsk(id,txt){return plS().cf===id?'<p class="note warn" role="alert">'+esc(txt)+'</p>':'';}
+function plSplName(id){return PL_SPL[id].n.replace(/ \(ABC\)/,'');}
+/* passo a passo para montar o plano, com a semana pronta à vista antes de confirmar */
+function plBuildHTML(){
+  var P=S.profile,pl=plS(),wd=plWd(),sg=plSuggest(wd.length,P),cur=pl.sp==='auto'?sg.id:pl.sp,spl=PL_SPL[cur],h='',today=new Date(),idx=0;
+  h+='<h3 class="plq">1. Que dias você treina?</h3><div class="chips dows" role="group" aria-label="Dias de treino">'+[1,2,3,4,5,6,0].map(function(i){var on=wd.indexOf(i)>-1;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plwd" data-v="'+i+'" aria-pressed="'+on+'">'+PL_DOW[i]+'</button>';}).join('')+'</div>';
+  if(!wd.length)return h+'<p class="note warn">Marque pelo menos um dia.</p>';
+  h+='<h3 class="plq">2. Veja como fica a semana</h3><p class="sub" style="margin:0"><b>'+esc(plSplName(cur))+'</b>'+(cur===sg.id?' <span class="plrec">recomendada</span>':'')+'</p><ul class="plprev">';
+  for(var i=0;i<7;i++){var dw=addDays(today,i).getDay();if(wd.indexOf(dw)<0)continue;h+='<li><b>'+PL_DOW[dw]+'</b><span>'+esc(plNames(spl.days[idx%spl.days.length]))+'</span></li>';idx++;}
+  h+='</ul>';
+  if(spl.d!==wd.length)h+='<p class="note warn">Esta divisão tem '+spl.d+' treinos e você marcou '+wd.length+' dia'+(wd.length>1?'s':'')+': a sequência continua na ordem de uma semana para a outra.</p>';
+  var opt=function(v,id,rec){var on=pl.sp===v||(pl.sp==='auto'&&v===sg.id);return '<button type="button" class="txo plo'+(on?' on':'')+'" data-a="plsp" data-v="'+v+'" aria-pressed="'+on+'"><span><b>'+esc(plSplName(id))+(rec?' <span class="plrec">recomendada</span>':'')+'</b><small>'+esc(PL_SPL[id].t)+'</small></span></button>';};
+  h+=secHTML('pldiv','Por que esta divisão, e outras opções','<p class="note">'+esc(cur===sg.id?sg.why:spl.t)+'</p><div class="txr">'+opt('auto',sg.id,true)+sg.alt.map(function(id){return opt(id,id,false);}).join('')+'</div>',false,'more xopt');
+  h+='<h3 class="plq">3. Por quanto tempo?</h3>'+plRepSel('Duração do plano');
+  var n=plFuture(),cf=pl.cf==='plapply';
+  h+=plAsk('plapply','Já existem '+n+' dias planejados. Os que caem nessas '+pl.rep+' semana'+(pl.rep>1?'s':'')+' serão trocados. Toque de novo para confirmar.');
+  h+='<button type="button" class="btn tdone" data-a="plapply">'+(cf?'Confirmar e trocar o plano':'Montar meu plano')+'</button><p class="note">Começa hoje. Os outros dias viram descanso, e dá para mudar qualquer dia depois. Dias já treinados não mudam.</p>';
+  return h;
+}
+function plRepSel(lab){
+  var pl=plS();
+  return '<select data-f="plrep" style="width:100%;max-width:100%" aria-label="'+esc(lab)+'">'+[1,2,4,8,12,16,24,36,52].map(function(n){var m=Math.round(n/4.345);return '<option value="'+n+'"'+(pl.rep===n?' selected':'')+'>'+n+' semana'+(n>1?'s':'')+(n>=4?' (cerca de '+m+(m>1?' meses':' mês')+')':'')+'</option>';}).join('')+'</select>';
+}
+/* editor de um dia: treino por músculos, descanso ou nada */
+function plDayHTML(k){
+  var e=tpOf().days[k],h='<div class="pled">';
+  h+='<div class="lbl">Músculos do dia</div><div class="mgrid" role="group" aria-label="Músculos do dia">'+MU.map(function(m){var on=e&&e.mu&&e.mu.indexOf(m[0])>-1;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plmu" data-v="'+m[0]+'" aria-pressed="'+!!on+'">'+esc(m[0]==='pos'?'Posterior':m[1])+'</button>';}).join('')+'</div>';
+  h+='<div class="lbl" style="margin-top:14px">Atalhos</div><div class="hscroll">'+MU_PRE.map(function(x,i){return '<button type="button" class="ghost" data-a="plpre" data-v="'+i+'">'+esc(x[0])+'</button>';}).join('')+'</div>';
+  h+='<div class="chips" style="margin-top:12px"><button type="button" class="ghost sm'+(e&&e.r?' on':'')+'" data-a="plrest" aria-pressed="'+!!(e&&e.r)+'">Descanso</button>'+(e?'<button type="button" class="ghost sm" data-a="plclr">Limpar o dia</button>':'')+'<button type="button" class="ghost sm" data-a="plopen">Abrir o treino deste dia</button></div>';
+  return h+'</div>';
+}
+function plWeekHTML(){
+  var pl=plS(),tp=tpOf(),mon=plMon(pl.sel),today=dkey(new Date()),mes=pl.vw==='mes',h='';
+  h+='<div class="seg plvw" role="group" aria-label="Ver por"><button type="button" class="'+(mes?'':'on')+'" data-a="plvw" data-v="sem" aria-pressed="'+!mes+'">Semana</button><button type="button" class="'+(mes?'on':'')+'" data-a="plvw" data-v="mes" aria-pressed="'+mes+'">Mês</button></div>';
+  if(mes){
+    var e0=tp.days[pl.sel];
+    h+=plCalHTML()+'<p class="sub" style="margin:14px 0 0"><b>'+esc(pkey(pl.sel).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'</b><br>'+esc(e0?(e0.r?(e0.n||'Descanso'):plNames(e0.mu)):'Sem plano')+'</p>'+plDayHTML(pl.sel);
+  }else{
+    h+='<div class="calh"><button type="button" class="ghost sm" data-a="plweek" data-v="-1" aria-label="Semana anterior">‹</button><span style="text-align:center"><b>'+esc(plWeekName(mon))+'</b><br><small class="last">'+esc(fmtD(mon))+' a '+esc(fmtD(dkey(addDays(pkey(mon),6))))+'</small></span><button type="button" class="ghost sm" data-a="plweek" data-v="1" aria-label="Próxima semana">›</button></div>';
+    for(var i=0;i<7;i++){
+      var k=dkey(addDays(pkey(mon),i)),e=tp.days[k],op=pl.ed&&k===pl.sel,mu=e&&!e.r?plNames(e.mu):'',done=workedOut(k);
+      h+='<div class="pld'+(op?' open':'')+(k<today?' pa':'')+(k===today?' td':'')+'"><button type="button" class="xt" data-a="plsel" data-d="'+k+'" aria-expanded="'+!!op+'"><span class="plw"><b>'+PL_DOW[pkey(k).getDay()]+'</b><small>'+(k===today?'hoje':pkey(k).getDate())+'</small></span><span class="xn'+(mu?'':' off')+'">'+esc(e?(e.r?(e.n||'Descanso'):(e.n||mu)):'Sem plano')+(e&&!e.r&&e.n&&mu?'<small>'+esc(mu)+'</small>':'')+(done?'<small class="xprog full">✓ feito</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'+(op?plDayHTML(k):'')+'</div>';
+    }
   }
-  h+='</div></section>';
-  /* expectativas */
-  var lvx=P.level;
-  h+='<section class="card"><div class="eyebrow">Expectativa realista</div><p class="sub" style="margin:0">'+(tp.st==='enh'?'Com hormônios a resposta varia muito e depende do acompanhamento médico, então o app não faz previsão nem dá dose.':(P.obj==='ganhar'||P.obj==='recomp'?'Treino natural, com treino e dieta em dia: iniciante costuma ganhar cerca de 0,5 a 1 kg de massa magra por mês no primeiro ano; intermediário, 0,25 a 0,5 kg; avançado, 0,1 a 0,25 kg. São estimativas usadas por especialistas e variam bastante entre pessoas. Você está como '+esc({ini:'iniciante',int:'intermediário',ava:'avançado'}[lvx]||'iniciante')+'.':(P.obj==='perder'?'Em déficit, o objetivo é perder gordura mantendo a carga: força estável é bom sinal. Perda de 0,5 a 1% do peso por semana é o ritmo mais usado.':'Na manutenção, a meta é progredir carga e manter o peso. Mudanças visíveis de composição levam de 3 a 6 meses.')))+'</p></section>';
+  /* análise da semana do dia selecionado */
+  var an=plAnalyze(mon),av='';
+  if(an.n){
+    av='<p class="note mono">Vezes por semana: '+MU.filter(function(m){return an.freq[m[0]];}).map(function(m){return m[1]+' '+an.freq[m[0]]+'×';}).join(' · ')+'</p>';
+    an.warn.forEach(function(w){av+='<p class="note warn">⚠ '+esc(w)+'</p>';});
+    an.tips.forEach(function(w){av+='<p class="note">'+esc(w)+'</p>';});
+    if(!an.warn.length&&!an.tips.length)av+='<p class="note" style="color:var(--cyan)">Frequência e descanso estão bons para esta semana.</p>';
+    h+=secHTML('plan','<span>Análise: '+esc(an.name)+(an.warn.length?' <span class="warn">· '+an.warn.length+' aviso'+(an.warn.length>1?'s':'')+'</span>':'')+'</span>',av,false,'more xopt');
+  }
+  var ne=0;for(var w=0;w<7;w++)if(tp.days[dkey(addDays(pkey(mon),w))])ne++;
+  h+=secHTML('plrepx','Repetir esta semana ou limpar o plano',
+    (ne?'<p class="note">Copia a semana de '+esc(fmtD(mon))+' para as próximas:</p>'+plRepSel('Repetir por quantas semanas')+plAsk('plrep','As próximas semanas já têm dias planejados, que serão trocados. Toque de novo para confirmar.')+'<div class="chips" style="margin-top:10px"><button type="button" class="ghost" data-a="plrep">'+(pl.cf==='plrep'?'Confirmar e repetir':'Repetir por '+pl.rep+' semana'+(pl.rep>1?'s':''))+'</button></div>':'<p class="note">Planeje algum dia desta semana para poder repetir.</p>')
+    +plAsk('plclrall','Isso apaga '+plFuture()+' dias planejados, de hoje em diante. Toque de novo para confirmar.')+(plFuture()?'<div class="chips" style="margin-top:12px"><button type="button" class="ghost danger" data-a="plclrall">'+(pl.cf==='plclrall'?'Confirmar e limpar':'Limpar o plano de hoje em diante')+'</button></div>':''),false,'more xopt');
+  return h;
+}
+function viewPlano(){
+  var P=S.profile,pl=plS(),tp=tpOf(),has=plFuture()>0&&!pl.man,enh=tp.st==='enh',lvx={ini:'iniciante',int:'intermediário',ava:'avançado'}[P.level]||'iniciante',h='';
+  h+='<div class="datebar"><div><div class="eyebrow">Treino</div><h1>Planejar treino</h1></div><a class="ghost" href="#treino">‹ Treino</a></div>';
+  if(pl.msg){h+='<p class="note" role="status" style="color:var(--cyan);margin:0 0 14px">'+esc(pl.msg)+'</p>';pl.msg='';}
+  if(has){
+    h+='<section class="card focus"><div class="eyebrow">Seu plano</div><p class="sub" style="margin:0 0 12px">Toque num dia para mudar.</p>'+plWeekHTML()+'</section>';
+    h+=secHTML('plb','Montar outro plano',plBuildHTML(),false);
+  }else{
+    h+='<section class="card focus"><div class="eyebrow">Montar plano</div>'+plBuildHTML()+'</section>';
+    h+=secHTML('plw','Prefiro montar dia por dia',plWeekHTML(),false);
+  }
+  h+='<button type="button" class="ghost wide" data-a="pgopen"><span>'+'Meu programa: escolher exercícios'+'</span><span aria-hidden="true">›</span></button>';
+  h+=secHTML('plst','Recuperação <small>'+(enh?'uso hormônios':'natural')+'</small>','<div class="chips"><button type="button" class="chip'+(enh?'':' on')+'" data-a="plst" data-v="nat" aria-pressed="'+!enh+'">Natural</button><button type="button" class="chip'+(enh?' on':'')+'" data-a="plst" data-v="enh" aria-pressed="'+enh+'">Uso hormônios (com médico)</button></div><p class="note">'+(enh?'O treino sobe um pouco o volume por músculo e aceita mais frequência, porque a recuperação costuma comportar. <b>O app não sugere dose nem protocolo de hormônio</b>: isso é com o médico e com exames de acompanhamento.':'Treino natural: o volume por sessão tem teto para a qualidade das séries não cair e os grupos pedem cerca de 48 horas de descanso.')+' Objetivo atual: '+esc(OBJ[P.obj]||'')+' · nível '+lvx+'. Mude em Ajustes.</p>',false);
+  h+=secHTML('plexp','O que esperar de resultado','<p class="sub" style="margin:0">'+(enh?'Com hormônios a resposta varia muito e depende do acompanhamento médico, então o app não faz previsão nem dá dose.':(P.obj==='ganhar'||P.obj==='recomp'?'Treino natural, com treino e dieta em dia: iniciante costuma ganhar cerca de 0,5 a 1 kg de massa magra por mês no primeiro ano; intermediário, 0,25 a 0,5 kg; avançado, 0,1 a 0,25 kg. São estimativas usadas por especialistas e variam bastante entre pessoas. Você está como '+lvx+'.':(P.obj==='perder'?'Em déficit, o objetivo é perder gordura mantendo a carga: força estável é bom sinal. Perda de 0,5 a 1% do peso por semana é o ritmo mais usado.':'Na manutenção, a meta é progredir carga e manter o peso. Mudanças visíveis de composição levam de 3 a 6 meses.')))+'</p>',false);
   return h;
 }
 

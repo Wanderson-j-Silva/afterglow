@@ -93,6 +93,24 @@ ok('descanso mostra só o essencial',!q('.xcard')&&!!q('[data-a=rest][data-v="0"
 q('[data-a=rest][data-v="0"]').click();ok('treinar mesmo assim traz o treino de volta',!!q('.xcard'));
 T.S.days[k]={sid:'',rest:false};T.render();ok('sem treino pronto, o seletor aparece direto',!!q('.focus [data-a=mutog]')&&q('summary[data-v=ativ]').parentNode.open);
 q('[data-a=mutog][data-v=pei]').click();ok('marcar músculo monta o treino',V.querySelectorAll('.xcard').length>0);
+/* tela Planejar simplificada */
+T.S.days={};T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;T.ui.sec={};location.hash='#planejar';T.render();
+var days=function(){return T.S.profile.tp.days;},nd=function(){return Object.keys(days()).length;},tap=function(s){var b=q(s);if(!b)throw new Error('sem '+s);b.click();T.render();};
+ok('planejar vazio começa pelo passo a passo com prévia',!!q('.focus [data-a=plapply]')&&q('.plprev').children.length>0);
+var seen={},col=function(){[].forEach.call(V.querySelectorAll('[data-a],[data-f]'),function(b){seen[b.dataset.a||b.dataset.f]=1;});};col();
+var prev=q('.plprev').textContent;tap('[data-a=plsp][data-v=ppl6]');ok('trocar a divisão muda a prévia',q('.plprev').textContent!==prev);
+tap('[data-a=plapply]');ok('montar cria 4 semanas',nd()===28);ok('depois de montar a semana vem primeiro',V.querySelectorAll('.focus .pld').length===7&&!q('.focus [data-a=plapply]'));
+tap('.pld [data-a=plsel]');col();ok('dia abre para editar',!!q('.pld.open [data-a=plmu]'));
+tap('[data-a=plvw][data-v=mes]');col();ok('mês continua disponível',!!q('.cal [data-a=plsel]')&&!!q('[data-a=plmonth]'));tap('[data-a=plvw][data-v=sem]');
+ok('nenhuma função do Planejar sumiu',['plst','plwd','plsp','plapply','plclrall','pgopen','plmonth','plsel','plmu','plpre','plrest','plclr','plopen','plrep'].every(function(a){return seen[a];}));
+var antes=JSON.stringify(days());tap('[data-a=plsp][data-v=fb2]');tap('[data-a=plapply]');ok('montar por cima pede confirmação',JSON.stringify(days())===antes&&!!q('[role=alert]'));
+tap('[data-a=plapply]');ok('segundo toque troca o plano',JSON.stringify(days())!==antes);
+tap('[data-a=plclrall]');ok('limpar pede confirmação',nd()===28);tap('[data-a=plvw][data-v=sem]');tap('[data-a=plclrall]');ok('outro toque no meio cancela a confirmação',nd()===28);
+tap('[data-a=plclrall]');ok('limpar confirmado apaga',nd()===0);
+tap('[data-a=plweek][data-v="1"]');tap('.pld [data-a=plsel]');tap('[data-a=plmu][data-v=pei]');
+ok('montar à mão não troca a tela de lugar',nd()===1&&!!q('.pld.open')&&!!q('.focus [data-a=plapply]'));
+tap('[data-a=plrep]');ok('repetir a semana copia para as próximas',nd()===5);
+T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;location.hash='#treino';T.render();
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
