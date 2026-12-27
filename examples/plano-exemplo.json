@@ -1,0 +1,25 @@
+{
+  "app": "afterglow-plano",
+  "v": 1,
+  "perfil": { "w": 90, "goal": 80, "obj": "perder", "def": 500, "prmin": 130, "prot": 1.8, "fat": 0.7, "water": 3000, "level": "int", "equip": "gym", "sessMin": 60 },
+  "rotina": {
+    "ancora": "2027-03-01",
+    "ciclo": { "len": 2, "work": 1 },
+    "nomes": { "plantao": "Plantão", "folga": "Folga" },
+    "ferias": [ { "de": "2027-03-10", "ate": "2027-03-14" } ]
+  },
+  "treino": [
+    {
+      "st": "nat", "inicio": "2027-03-01", "ate": "2027-03-28", "pularFimDeSemanaPlantao": true,
+      "ciclo": [
+        { "mu": ["pei", "omb", "tri"], "n": "Push" },
+        { "mu": ["cos", "ombp", "bic", "abd"], "n": "Pull" },
+        { "mu": ["qua", "pos", "glu", "pan"], "n": "Pernas" },
+        { "r": 1, "n": "Corrida leve de 30 min" },
+        { "r": 1, "n": "Descanso total" }
+      ]
+    }
+  ],
+  "dieta": [ { "de": "2027-03-01", "ate": "2027-04-25", "tipo": "def", "kcal": 500 } ],
+  "suplementos": [ { "c": "cre", "d": 5, "u": "g", "t": "Qualquer hora" } ]
+}
