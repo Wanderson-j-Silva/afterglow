@@ -9,10 +9,10 @@ Site: https://wanderson-j-silva.github.io/afterglow/
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | O app inteiro (HTML, CSS e JavaScript em um arquivo só). É a fonte da verdade e o que o GitHub Pages serve. |
-| `sw.js` | Service worker: tenta a rede primeiro e usa a cópia guardada sem internet. |
+| `sw.js` | Service worker: tenta a rede primeiro e usa a cópia guardada sem internet, com erro do servidor ou rede lenta. |
 | `manifest.webmanifest`, `icon-*.png` | Instalação como app no celular. |
-| `tests/run_tests.py` | Testes no Chrome sem interface (importação de plano, calendário, férias). |
-| `tools/check.sh` | Checagem de sintaxe do JavaScript. |
+| `tests/run_tests.py` | Testes no Chrome sem interface (importação de plano, calendário, férias, restrições alimentares, cópia de refeições, restauração). |
+| `tools/check.sh` | Checagem de sintaxe do JavaScript e de nomes declarados duas vezes. |
 | `tools/build_artifact.py` | Gera a versão para o artifact do Claude (sem PWA). |
 | `docs/formato-do-plano.md` | Formato do arquivo JSON de "Importar plano". |
 | `examples/plano-exemplo.json` | Plano genérico usado nos testes. |

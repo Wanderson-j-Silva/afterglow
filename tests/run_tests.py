@@ -7,7 +7,7 @@ import html, json, os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 HOOK = 'load();render();initCloud();'
 SEED = ("S.profile=normProfile(Object.assign({},P0,{setup:true,user:'T',char:'T',w:90,w0:90,age:30,h:178,level:'int',plan:'gen'}));"
-        "window.__T={S:S,ui:ui,render:render,dkey:dkey,typeOf:typeOf,doImportPlan:doImportPlan,workedOut:workedOut};"
+        "window.__T={x:function(c){return eval(c);},S:S,ui:ui,render:render,dkey:dkey,typeOf:typeOf,doImportPlan:doImportPlan,workedOut:workedOut};"
         "location.hash='#ajustes';render();")
 
 def chrome():
@@ -35,6 +35,61 @@ def run_page(src, scenario_js):
     if not m:
         return [['A página de teste não gerou resultado', False]]
     return json.loads(html.unescape(m.group(1)))
+
+CENARIO2 = r"""
+var x=T.x,k=T.ui.cur;
+function ids(){return Object.values(T.S.days[k].m).reduce(function(a,m){return a.concat(m.it.map(function(i){return i.k;}));},[]);}
+/* restrições alimentares */
+T.S.profile.diet=['vegano'];
+ok('vegano evita frango, ovo, leite e mel',['frango','ovo','leite','mel'].every(function(f){return x("foodWarn(food('"+f+"'))");}));
+ok('vegano aceita tofu e arroz',!x("foodWarn(food('tofu'))")&&!x("foodWarn(food('arroz'))"));
+x('genMenu(ui.cur)');
+ok('cardápio vegano só tem alimento permitido',ids().length>5&&ids().every(function(f){return !x("foodWarn(food('"+f+"'))");}));
+T.S.profile.diet=[];T.S.profile.avoid='camarao, ovos';
+ok('alergia vale sem acento e no plural',x("foodWarn(food('camarao'))")&&x("foodWarn(food('ovo'))")&&!x("foodWarn(food('arroz'))"));
+T.S.profile.avoid='camarões';ok('camarões acha Camarão',x("foodWarn(food('camarao'))"));
+T.S.profile.avoid='';
+ok('busca de alimento sem acento',(x("findFood('feijao carioca cozido')")||{}).id==='feijao');
+/* cópia de refeições */
+T.S.days['2026-01-01']={m:{0:{d:true,it:[{n:'Pastel',kcal:300,p:5,c:30,f:15}]}}};
+T.S.days['2026-01-02']={m:{1:{d:false,it:[{k:'arroz',g:100}]}}};
+T.ui.cur='2026-01-02';location.hash='#refeicoes';T.render();
+document.querySelector('[data-a=copyprev]').click();
+var m=T.S.days['2026-01-02'].m;
+ok('copiar mantém a refeição livre inteira',m[0].it[0].n==='Pastel'&&m[0].it[0].kcal===300);
+ok('copiar não marca como comido',m[0].d===false);
+ok('origem vazia não apaga refeição montada',m[1].it.length===1);
+T.ui.cur=k;
+/* ajuste de calorias na recomposição */
+T.S.profile.obj='recomp';T.S.profile.def=400;T.S.profile.dp=[];x('pdApplyAdvice(-150)');
+ok('ajuste sugerido vale na recomposição',T.S.profile.def===550);
+/* última carga */
+T.S.days['2026-01-03']={ws:{UA:{sets:{sup:[{kg:50,r:8,ok:true},{r:8,ok:true}]}}}};
+T.S.days[k]={sid:'UA'};location.hash='#treino';T.render();
+var tx0=document.getElementById('view').textContent;
+ok('última carga sem NaN',tx0.indexOf('última vez: 50,0 kg × 8')>-1&&tx0.indexOf('NaN')<0);
+/* programa salvo não some sem confirmação */
+T.S.profile.plan='gen';T.S.profile.prog=x("cleanProg({sess:[{id:'P1',n:'Meu treino',k:'full',ex:[{id:'sup',s:3,lo:8,hi:12}]}]})");
+T.S.days[k]={};T.render();
+function mv(){document.querySelector('[data-a=txmv][data-d="1"]').click();}
+mv();ok('programa salvo é mantido no primeiro toque',T.S.profile.prog.sess[0].n==='Meu treino'&&document.body.textContent.indexOf('Repita a ação')>-1);
+mv();ok('repetir a ação confirma a troca',T.S.profile.plan==='prog'&&T.S.profile.prog.sess[0].n!=='Meu treino');
+/* foco volta para o mesmo botão */
+location.hash='#sistema';T.render();
+var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
+ok('foco continua no copo de água',document.activeElement.dataset.a==='water'&&document.activeElement.dataset.n==='3');
+/* falha ao salvar aparece */
+var so=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('cheio');};x('persist()');
+ok('falha ao salvar aparece no topo',/Não consegui salvar/.test(document.getElementById('sync').textContent));
+Storage.prototype.setItem=so;x('persist();setSync(syncState)');
+ok('aviso some quando volta a salvar',!/Não consegui/.test(document.getElementById('sync').textContent));
+/* restaurar cópia no cadastro */
+var bk=JSON.stringify({app:'ciclo',schema:3,profile:T.S.profile,days:{'2026-01-04':{kg:88},'2026-01-05':null,lixo:{kg:1}},foods:{}});
+x('wipeAll()');var sx=x('S');
+ok('cadastro oferece restaurar cópia',!!document.getElementById('imp-t'));
+document.getElementById('imp-t').value=bk;document.querySelector('[data-a=import]').click();sx=x('S');
+ok('restaura perfil e dias, ignorando entradas inválidas',sx.profile.setup&&Object.keys(sx.days).indexOf('2026-01-04')>-1&&!('2026-01-05' in sx.days)&&!('lixo' in sx.days));
+"""
 
 def main():
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
@@ -77,7 +132,7 @@ ok('pontos de plantão no mês',document.querySelectorAll('.cd .pt').length>=5);
 document.querySelector('[data-a=tcgo][data-d="2027-03-05"]').click();
 ok('tocar no dia seleciona',T.ui.cur==='2027-03-05');
 """ % (json.dumps(plano), json.dumps(plano))
-    res = run_page(src, cenario)
+    res = run_page(src, cenario) + run_page(src, CENARIO2)
     falhas = [n for n, c in res if not c]
     for n, c in res:
         print(('PASSOU  ' if c else 'FALHOU  ') + n)

@@ -29,12 +29,13 @@ body{background:var(--ink);color:var(--bone);font:400 16px/1.45 var(--fd);-webki
 .mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+input[type=file]{max-width:100%}.phrow>div:last-child{min-width:0;flex:1}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px 96px}
 header.top{display:flex;align-items:center;gap:14px;padding:18px 0 12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.06em;font-size:18px;font-family:var(--fh)}
 .logo i{font-style:normal;color:var(--sig);text-shadow:0 0 14px rgba(255,63,164,.55);font-size:30px;line-height:1;display:inline-block;animation:spin 24s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.sync{font-size:11px;color:var(--dim);letter-spacing:.04em}
+.sync{font-size:11px;color:var(--dim);letter-spacing:.04em}.sync.warn{color:var(--warn);font-size:13px}
 nav.tabs{display:flex;gap:4px;margin-left:auto}
 nav.tabs a{color:var(--dim);text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid transparent;display:flex;gap:6px;align-items:center}
 nav.tabs a b{font-weight:400;color:#4a3a63}
@@ -588,8 +589,8 @@ var F0M={};F0.forEach(function(r){F0M[r[0]]={n:r[1],k:r[2],p:r[3],c:r[4],f:r[5],
 var XI=6,XNAME='Extras e petiscos';/* o bloco de extras tem índice fixo, as refeições ocupam 0 a N-1 */
 var MEALSET={3:['Café da manhã','Almoço','Jantar'],4:['Café da manhã','Almoço','Lanche da tarde','Jantar'],5:['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar'],6:['Café','Lanche da manhã','Almoço','Pré ou pós-treino','Jantar','Ceia']};
 /* etiquetas dos alimentos para restrições: c carne, p peixe, o ovo, l leite e derivados, g glúten, x outro produto animal */
-var FT={frango:'c',sobrecoxa:'c',patinho:'c',alcatra:'c',file:'c',tilapia:'p',salmao:'p',atum:'p',sardinha:'p',ovo:'o',clara:'o',queijo:'l',mussarela:'l',cottage:'l',ricota:'l',iogurte:'l',grego:'l',leite:'l',leiteint:'l',whey:'l',manteiga:'l',paoqueijo:'lo',macarrao:'g',pao:'g',paoforma:'g',aveia:'g',bolacha:'g',mel:'x'};
-Object.assign(FT,{coxa:'c',frangod:'c',peru:'c',presunto:'c',carnemoida:'c',acem:'c',coxao:'c',maminha:'c',picanha:'c',lombo:'c',figado:'c',linguica:'c',camarao:'p',pescada:'p',bacalhau:'p',atumf:'p',truta:'p',ovofrito:'o',omelete:'o',prato:'l',parmesao:'l',requeijao:'l',creamch:'l',coalho:'l',iogdes:'l',skyr:'l',leitepo:'l',albumina:'o',caseina:'l',barraprot:'l',maionese:'o',cremeleite:'l',chocoleite:'l',docedeleite:'l',leitecond:'l',macint:'g',nhoque:'g',granola:'g',paosirio:'g',torrada:'g',wrap:'g',seitan:'g',cerveja:'g',pizza:'gl'});
+var FTAG={frango:'c',sobrecoxa:'c',patinho:'c',alcatra:'c',file:'c',tilapia:'p',salmao:'p',atum:'p',sardinha:'p',ovo:'o',clara:'o',queijo:'l',mussarela:'l',cottage:'l',ricota:'l',iogurte:'l',grego:'l',leite:'l',leiteint:'l',whey:'l',manteiga:'l',paoqueijo:'lo',macarrao:'g',pao:'g',paoforma:'g',aveia:'g',bolacha:'g',mel:'x'};
+Object.assign(FTAG,{pure:'l',coxa:'c',frangod:'c',peru:'c',presunto:'c',carnemoida:'c',acem:'c',coxao:'c',maminha:'c',picanha:'c',lombo:'c',figado:'c',linguica:'c',camarao:'p',pescada:'p',bacalhau:'p',atumf:'p',truta:'p',ovofrito:'o',omelete:'o',prato:'l',parmesao:'l',requeijao:'l',creamch:'l',coalho:'l',iogdes:'l',skyr:'l',leitepo:'l',albumina:'o',caseina:'l',barraprot:'l',maionese:'o',cremeleite:'l',chocoleite:'l',docedeleite:'l',leitecond:'l',macint:'g',nhoque:'g',granola:'g',paosirio:'g',torrada:'g',wrap:'g',seitan:'g',cerveja:'g',pizza:'gl'});
 var TAGN={c:'carne',p:'peixe',o:'ovo',l:'leite ou derivado',g:'glúten',x:'produto de origem animal'};
 var DIETS=[['vegetariano','Vegetariano (sem carne e peixe)','cp'],['vegano','Vegano','cpolx'],['sem_lactose','Sem lactose','l'],['sem_gluten','Sem glúten','g'],['sem_ovo','Sem ovo','o']];
 function it(k,g){return {k:k,g:g};}
@@ -656,7 +657,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.27-d';
+var APPV='2026.12.27-e';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -694,7 +695,7 @@ function normProfile(o){
 }
 function normFoods(o){o=o||{};return {custom:o.custom||{},edits:o.edits||{},removed:o.removed||{},u:o.u||0};}
 var S={profile:normProfile(),days:{},foods:normFoods()};
-var dirty=new Set(),coll=null,busy=false,ft=null,syncState='local',ver=0;
+var dirty=new Set(),coll=null,busy=false,ft=null,syncState='local',ver=0,saveErr=false;
 var ui={open:{},cur:dkey(new Date()),tafMsg:'',ob:null,obErr:'',modals:[],msg:'',fq:'',fedit:null,range:30,confirmDel:false,impMsg:'',foodMsg:''};
 
 function load(){
@@ -703,7 +704,7 @@ function load(){
     if(raw){var o=JSON.parse(raw);S.profile=normProfile(o.profile);S.days=o.days||{};S.foods=normFoods(o.foods);(o.dirty||[]).forEach(function(i){dirty.add(i);});}
   }catch(e){}
 }
-function persistLocal(){ver++;try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,days:S.days,foods:S.foods,dirty:Array.from(dirty)}));}catch(e){}}
+function persistLocal(){ver++;try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,days:S.days,foods:S.foods,dirty:Array.from(dirty)}));saveErr=false;}catch(e){saveErr=true;setSync(syncState);}}
 function persist(){persistLocal();schedule();}
 function edit(k){if(!S.days[k])S.days[k]={};return S.days[k];}
 function saveDay(k){S.days[k].u=Date.now();dirty.add('d-'+k);persist();}
@@ -714,6 +715,8 @@ function putDoc(id,o){if(id==='profile')S.profile=normProfile(o);else if(id==='f
 
 function setSync(s){
   syncState=s;var el=$('#sync');if(!el)return;
+  el.classList.toggle('warn',saveErr);
+  if(saveErr){el.textContent='Não consegui salvar neste aparelho. Baixe uma cópia em Ajustes.';return;}
   el.textContent={local:'Salvo neste aparelho',sync:'Sincronizado ✱',saving:'Salvando…',err:'Sem sincronia, salvo neste aparelho'}[s]||'';
 }
 function schedule(){if(!coll)return;clearTimeout(ft);ft=setTimeout(flush,900);}
@@ -765,11 +768,13 @@ function food(id){
   var e=S.foods.edits[id];return Object.assign({id:id},b,e||{});
 }
 function avoidTags(){var t='';S.profile.diet.forEach(function(id){DIETS.forEach(function(d){if(d[0]===id)t+=d[2];});});return t;}
-function avoidWords(){return String(S.profile.avoid||'').toLowerCase().split(/[,;\n]+/).map(function(x){return x.trim();}).filter(Boolean);}
+function avoidWords(){return String(S.profile.avoid||'').split(/[,;\n]+/).map(function(x){return x.trim();}).filter(Boolean);}
+/* compara sem acento e aceita plural simples: "camarao" acha Camarão, "ovos" acha Ovo, "camarões" acha Camarão */
+function avoidHit(nm,w){var q=txNorm(w);return nm.indexOf(q)>-1||(q.length>3&&/s$/.test(q)&&(nm.indexOf(q.slice(0,-1))>-1||(/oes$/.test(q)&&nm.indexOf(q.slice(0,-3)+'ao')>-1)));}
 function foodWarn(f){
-  if(!f)return '';var w=[],at=avoidTags(),tg=FT[f.id]||'',nm=f.n.toLowerCase();
+  if(!f)return '';var w=[],at=avoidTags(),tg=FTAG[f.id]||'',nm=txNorm(f.n);
   for(var i=0;i<tg.length;i++)if(at.indexOf(tg[i])>-1&&w.indexOf(TAGN[tg[i]])<0)w.push(TAGN[tg[i]]);
-  avoidWords().forEach(function(x){if(nm.indexOf(x)>-1)w.push('"'+x+'"');});
+  avoidWords().forEach(function(x){if(avoidHit(nm,x))w.push('"'+x+'"');});
   return w.length?'você evita: '+w.join(', '):'';
 }
 function foodListOk(){return foodList().filter(function(f){return !foodWarn(f);});}
@@ -780,10 +785,10 @@ function foodList(){
   return out.sort(function(a,b){return a.n.localeCompare(b.n,'pt-BR');});
 }
 function findFood(name){
-  var q=String(name||'').trim().toLowerCase();if(!q)return null;
+  var q=txNorm(name).trim();if(!q)return null;
   var l=foodList(),i;
-  for(i=0;i<l.length;i++)if(l[i].n.toLowerCase()===q)return l[i];
-  var m=l.filter(function(f){return f.n.toLowerCase().indexOf(q)>-1;});
+  for(i=0;i<l.length;i++)if(txNorm(l[i].n)===q)return l[i];
+  var m=l.filter(function(f){return txNorm(f.n).indexOf(q)>-1;});
   return m.length===1?m[0]:null;
 }
 function itemMac(x){
@@ -1824,7 +1829,7 @@ function pgAct(a,b){
     P.plan='prog';P.rot.all=0;pg.pick=false;pg.del=null;pgSave('Programa criado. Troque o que quiser; o parecer se atualiza a cada mudança.');window.scrollTo(0,0);return;
   }
   if(a==='pgedit'){
-    if(P.plan!=='prog'||!P.prog){var np=progFromPlan(P);if(np&&np.sess.length){P.prog=np;P.plan='prog';P.rot.all=0;saveProfile();}else{pg.pick=true;}}
+    if(P.plan!=='prog'||!P.prog){if(progGuard()){render();window.scrollTo(0,0);return;}var np=progFromPlan(P);if(np&&np.sess.length){P.prog=np;P.plan='prog';P.rot.all=0;saveProfile();}else{pg.pick=true;}}
     pg.pick=pg.pick&&!P.prog;pg.focus=b.dataset.s||null;location.hash='#programa';render();
     if(pg.focus){var el=document.getElementById('pg-'+pg.focus);if(el)el.scrollIntoView();}
     return;
@@ -2051,6 +2056,7 @@ function treinoSwap(t){
     ui.tmsg='Troquei por '+shortN(EXD[nid].n)+'.';saveDay(mk);render();return;
   }
   if(P.plan!=='prog'||!P.prog){
+    if(progGuard()){render();return;}
     var np=progFromPlan(P);if(!np||!np.sess.length)return;
     var m=ui.pgmap||{};P.prog=np;P.plan='prog';
     sid=m[old]||np.sess[0].id;
@@ -2513,9 +2519,17 @@ function txFilter(){
 
 /* ---------- adicionar / tirar exercícios do treino de hoje, em qualquer plano ---------- */
 /* se o plano ainda não é editável, vira o "Meu programa" (igual à troca de exercício) */
+/* trocar, mover ou tirar exercício num plano pronto cria um "Meu programa" novo; se já existe um salvo, pede confirmação */
+var PROGW='Você já tem um Meu programa salvo, e esta mudança vai substituí-lo por uma cópia do treino atual. Repita a ação para confirmar, ou escolha Meu programa em Ajustes para continuar com o que já tem.';
+function progGuard(){
+  var P=S.profile;if(P.plan==='prog'||!P.prog||!P.prog.sess.length)return false;
+  if(ui.progConf){ui.progConf=false;return false;}
+  ui.progConf=true;ui.tmsg=PROGW;return true;
+}
 function txEnsureProg(sid){
   var P=S.profile,k=ui.cur;
   if(P.plan==='prog'&&P.prog)return pgS(sid)?sid:null;
+  if(progGuard())return null;
   var np=progFromPlan(P);if(!np||!np.sess.length)return null;
   var m=ui.pgmap||{};P.prog=np;P.plan='prog';
   var nsid=m[sid]||np.sess[0].id;
@@ -2538,7 +2552,7 @@ function txAddEx(item){
     ui.tmsg='Adicionei '+nm+'.';render();return;
   }
   var nsid=txEnsureProg(sid),s=nsid&&pgS(nsid);
-  if(!s){ui.tmsg='Não consegui adicionar neste treino.';render();return;}
+  if(!s){if(!ui.progConf)ui.tmsg='Não consegui adicionar neste treino.';render();return;}
   if(s.ex.some(function(x){return x.id===item.id;})){ui.tmsg='Esse exercício já está neste treino.';render();return;}
   if(s.ex.length>=12){ui.tmsg='Este treino já tem 12 exercícios. Tire algum antes de adicionar outro.';render();return;}
   s.ex.push(item);saveProfile();
@@ -2549,7 +2563,7 @@ function txMove(b){
   var k=ui.cur,sid=sidOf(k),eid=b.dataset.e,dir=+b.dataset.d;if(!sid)return;
   var mk=muKey(sid),av=null,arr;
   if(mk){av=muAvOf(mk);if(!av)return;arr=av.ex;}
-  else{var nsid=txEnsureProg(sid),s=nsid&&pgS(nsid);if(!s)return;arr=s.ex;}
+  else{var nsid=txEnsureProg(sid),s=nsid&&pgS(nsid);if(!s){render();return;}arr=s.ex;}
   var i=-1;arr.forEach(function(x,j){if(x.id===eid)i=j;});
   var j2=i+dir;if(i<0||j2<0||j2>=arr.length)return;
   var t=arr[i];arr[i]=arr[j2];arr[j2]=t;
@@ -2559,7 +2573,7 @@ function txMove(b){
 function txDel(b){
   var k=ui.cur,sid=sidOf(k),eid=b.dataset.e;if(!sid)return;
   if(muKey(sid)){muAct('muxdel',b);return;}
-  var nsid=txEnsureProg(sid),s=nsid&&pgS(nsid);if(!s)return;
+  var nsid=txEnsureProg(sid),s=nsid&&pgS(nsid);if(!s){render();return;}
   var nm='';s.ex=s.ex.filter(function(x){if(x.id===eid)nm=exInfo(x).n;return x.id!==eid;});
   saveProfile();ui.tmsg=nm?'Tirei '+shortN(nm)+' do treino.':'';render();
 }
@@ -2759,7 +2773,7 @@ function slotHTML(k,i){
   return h+'</article>';
 }
 function foodsHTML(){
-  var q=ui.fq.trim().toLowerCase(),l=foodList().filter(function(f){return !q||f.n.toLowerCase().indexOf(q)>-1;}),h='';
+  var q=txNorm(ui.fq).trim(),l=foodList().filter(function(f){return !q||txNorm(f.n).indexOf(q)>-1;}),h='';
   l.slice(0,40).forEach(function(f){
     var ed=ui.fedit===f.id,mod=S.foods.edits[f.id];
     h+='<div class="frow"><div><b>'+esc(f.n)+'</b>'+(f.custom?' <span class="rank" style="color:var(--sig)">seu</span>':'')+(mod?' <span class="rank" style="color:var(--warn)">editado</span>':'')+'<div class="fv mono">'+(foodWarn(f)?'<span class="warn">⚠ '+esc(foodWarn(f))+'</span><br>':'')+nf(f.k)+' kcal · P '+nf(f.p,1)+' · C '+nf(f.c,1)+' · G '+nf(f.f,1)+' por 100 g'+(f.u>0?' · 1 '+esc(f.un)+' = '+nf(f.u)+' g':'')+'</div></div><button class="ghost sm" data-a="fedit" data-id="'+f.id+'">'+(ed?'Fechar':'Editar')+'</button>';
@@ -2808,9 +2822,9 @@ function viewTreino(){
     ss.ex.forEach(function(e){
       var rr=e.hi?(e.lo===e.hi?e.lo:e.lo+'–'+e.hi):'limite −1 a −2';
       var cur=ws.sets[e.id]||[],last=lastSets(e.id,k),lastTxt='',up=false;
-      if(last){var best=last.filter(function(x){return x&&x.ok;});
+      if(last){var best=last.filter(function(x){return x&&x.ok&&x.kg>0;});
         var lk=best.length?best[best.length-1]:null;
-        if(lk)lastTxt='última vez: '+nf(lk.kg,1)+' kg × '+lk.r;
+        if(lk)lastTxt='última vez: '+nf(lk.kg,1)+' kg'+(lk.r>0?' × '+lk.r:'');
         up=e.hi>0&&best.length>=e.s&&best.every(function(x){return x.r>=e.hi;});}
       var xo=ui.xo||(ui.xo={}),xopen=!!xo[e.id],okn=cur.filter(function(x){return x&&x.ok;}).length,xi=ss.ex.indexOf(e),xn=ss.ex.length;
       h+='<div class="ex xcard'+(xopen?' open':'')+'"><div class="ex-h xh"><button type="button" class="xt" data-a="txtog" data-e="'+e.id+'" aria-expanded="'+xopen+'" aria-label="Abrir ou esconder '+esc(e.n)+'"><span class="chev" aria-hidden="true">›</span><b>'+esc(e.n)+'</b></button><span class="mono">'+e.s+' × '+rr+(e.u==='s'?' s':'')+'</span><span class="xprog'+(okn>=e.s?' full':'')+'" title="Séries feitas">'+okn+'/'+e.s+'</span><span class="xmv"><button type="button" class="mv" data-a="txmv" data-d="-1" data-e="'+e.id+'"'+(xi<=0?' disabled':'')+' aria-label="Subir '+esc(e.n)+'">▲</button><button type="button" class="mv" data-a="txmv" data-d="1" data-e="'+e.id+'"'+(xi>=xn-1?' disabled':'')+' aria-label="Descer '+esc(e.n)+'">▼</button></span></div><div class="xbody"'+(xopen?'':' hidden')+'><div class="xmeta">'+figBtn(e.id,e.n)+(lastTxt?'<span class="last">'+lastTxt+'</span>':'')+(up?'<span class="up">subir carga 2,5 a 5%</span>':'')+'</div>'+figPanel(e.id);
@@ -3027,7 +3041,7 @@ function setRt(ctx,k,v){
   else if(k==='nameP'){R.names.plantao=String(v).trim().slice(0,24)||P0.routine.names.plantao;}
   else if(k==='nameF'){R.names.folga=String(v).trim().slice(0,24)||P0.routine.names.folga;}
   else if(k==='sessMin'||k==='af'){var n=num(v);if(n!=null&&n>=0)M[k]=n;}
-  else if(k==='plan'||k==='equip'||k==='level'){M[k]=v;}
+  else if(k==='plan'||k==='equip'||k==='level'){M[k]=v;ui.progConf=false;}
   if(ctx==='p'){if(k==='mode'&&v==='livre')S.profile.anchor=S.profile.anchor||'';saveProfile();}
 }
 function mealsHTML(){
@@ -3105,7 +3119,7 @@ function viewAjustes(){
       h+='<div class="strip" style="margin-top:12px">';
       for(var i=0;i<14;i++){var dd=addDays(new Date(),i),k=dkey(dd),t=typeOf(k);
         h+='<div class="day'+(t==='plantao'?' p':'')+(i===0?' t':'')+'"><span>'+dd.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+'</span><b>'+dd.getDate()+'</b><span>'+esc(typeName(t))+(isRest(k)?'<br>descanso':'')+'</span></div>';}
-      h+='</div><p class="note">Mude o tipo ou o descanso de qualquer dia pelas telas Sistema, Refeições ou Treino.</p>';
+      h+='</div><p class="note">Mude o tipo ou o descanso de qualquer dia pelas telas Sistema, Dieta ou Treino.</p>';
     }else h+='<p class="note">Informe um dia em que você trabalha, em Rotina e treino, e o calendário passa a alternar sozinho.</p>';
     h+='</section>';
   }
@@ -3162,12 +3176,14 @@ function obCheck(st){
 function viewSetup(){
   if(!ui.ob)obInit();
   var o=ui.ob,st=o.step,cut=isCut(o.obj),manter=o.obj==='manter',recomp=o.obj==='recomp';
-  function f(l,k,ph,x){x=x||{};return '<label class="fld'+(x.full?' full':'')+'"><span>'+l+'</span><input type="'+(x.t||'number')+'" '+(x.t?'maxlength="24" autocomplete="off" ':'inputmode="decimal" step="'+(x.step||1)+'" ')+'placeholder="'+ph+'" data-f="ob" data-k="'+k+'" value="'+esc(o[k]==null?'':o[k])+'">'+(x.hint?'<small>'+x.hint+'</small>':'')+'</label>';}
+  function f(l,k,ph,x){x=x||{};return '<label class="fld'+(x.full?' full':'')+'"><span>'+l+'</span><input type="'+(x.t||'number')+'" '+(x.t?'maxlength="'+(x.max||24)+'" autocomplete="off" ':'inputmode="decimal" step="'+(x.step||1)+'" ')+'placeholder="'+ph+'" data-f="ob" data-k="'+k+'" value="'+esc(o[k]==null?'':o[k])+'">'+(x.hint?'<small>'+x.hint+'</small>':'')+'</label>';}
   function s(l,k,opts,full){return '<label class="fld'+(full?' full':'')+'"><span>'+l+'</span><select data-f="ob" data-k="'+k+'">'+opts.map(function(x){return '<option value="'+x[0]+'"'+(String(o[k])===String(x[0])?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label>';}
   var h='<div class="auth"><section class="card"><div class="eyebrow">Primeiro acesso · etapa '+st+' de 4</div><h1>Criar Conta</h1><div class="steps" aria-hidden="true">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=st?'on':'')+'"></i>';}).join('')+'</div>';
   if(st===1){
     h+='<p class="sub">Seus dados calibram o cálculo do seu gasto de energia. Ficam só '+(CLOUD?'na sua conta':'neste aparelho')+'.</p><div class="form2">'+f('Usuário','user','Ex: maria',{t:'text'})+f('Nome do personagem','char','Ex: Maria',{t:'text'})+f('Peso atual (kg)','w','Ex: 70',{step:'0.1'})+f('Altura (cm)','h','Ex: 170')+f('Idade (anos)','age','Ex: 30')+s('Sexo biológico','sex',[['M','Masculino'],['F','Feminino']])+'</div>'
-      +'<details class="more"><summary>Tenho bioimpedância (opcional)</summary><div class="form2" style="margin-top:8px">'+f('Gordura corporal (%)','bf','Ex: 25',{step:'0.1'})+f('TMB do exame (kcal)','bia','Ex: 1600')+'</div></details>';
+      +'<details class="more"><summary>Tenho bioimpedância (opcional)</summary><div class="form2" style="margin-top:8px">'+f('Gordura corporal (%)','bf','Ex: 25',{step:'0.1'})+f('TMB do exame (kcal)','bia','Ex: 1600')+'</div></details>'
+      +'<details class="more"'+(ui.impMsg?' open':'')+'><summary>Já uso o Afterglow: restaurar uma cópia</summary><p class="note" style="margin:8px 0">Escolha o arquivo que você baixou em Ajustes, ou cole o conteúdo dele. Perfil, dias e alimentos voltam como estavam.</p><input type="file" id="imp-f" accept=".json,application/json" aria-label="Escolher arquivo da cópia" style="margin-bottom:8px"><textarea id="imp-t" placeholder="Cole aqui o JSON exportado" aria-label="JSON exportado"></textarea><button type="button" class="ghost" style="margin-top:8px" data-a="import">Restaurar cópia</button>'+(ui.impMsg?'<p class="note warn" role="status">'+esc(ui.impMsg)+'</p>':'')+'</details>';
+    ui.impMsg='';
   }else if(st===2){
     var cap=obCap(),minW=18.5*Math.pow((num(o.h)||170)/100,2),maxW=24.9*Math.pow((num(o.h)||170)/100,2);
     h+='<p class="sub">O que você quer e com que intensidade. Os valores já vêm calculados para o seu peso; ajuste se quiser.</p><div class="form2">'+s('Objetivo','obj',[['recomp','Recomposição'],['perder','Perder peso'],['manter','Manter peso'],['ganhar','Ganhar massa']])+f('Peso objetivo (kg)','goal','Ex: '+Math.round((minW+maxW)/2),{step:'0.5',hint:'Referência de IMC saudável para a sua altura: '+nf(minW,1)+' a '+nf(maxW,1)+' kg.'});
@@ -3178,7 +3194,7 @@ function viewSetup(){
   }else{
     h+='<p class="sub">Para montar as refeições e o treino do seu jeito.</p><div class="form2">'+s('Refeições por dia','nmeals',[[3,'3 refeições'],[4,'4 refeições'],[5,'5 refeições'],[6,'6 refeições']])+'</div>'
       +'<div class="subf"><div class="lbl">Restrições alimentares</div><div class="chips">'+DIETS.map(function(d){return '<button type="button" class="chip'+(o.diet.indexOf(d[0])>-1?' on':'')+'" data-a="obdiet" data-v="'+d[0]+'" aria-pressed="'+(o.diet.indexOf(d[0])>-1)+'">'+d[1]+'</button>';}).join('')+'</div></div>'
-      +'<div class="form2" style="margin-top:8px">'+f('Alergias e alimentos que você não come (separe por vírgula)','avoid','Ex: amendoim, camarão',{t:'text',full:1})+'</div><div class="form2" style="margin-top:8px">'+planHTML(o,'ob',false)+'</div>'
+      +'<div class="form2" style="margin-top:8px">'+f('Alergias e alimentos que você não come (separe por vírgula)','avoid','Ex: amendoim, camarão',{t:'text',full:1,max:200})+'</div><div class="form2" style="margin-top:8px">'+planHTML(o,'ob',false)+'</div>'
       +'<label class="chk" style="margin-top:12px"><input type="checkbox" data-f="ob" data-k="care"'+(o.care?' checked':'')+'> Tenho condição de saúde (cardíaca, diabetes, gestação, transtorno alimentar…) ou lesão que pode limitar dieta ou treino</label>'+(o.care?'<p class="note warn">Converse com seu médico antes de começar. O site vai limitar o déficit a 300 kcal por dia.</p>':'');
   }
   h+=(ui.obErr?'<p class="err" role="alert">'+esc(ui.obErr)+'</p>':'')+'<div class="obnav">'+(st>1?'<button class="ghost" data-a="obback">Voltar</button>':'')+'<button class="bigbtn" data-a="'+(st<4?'obnext':'obsubmit')+'">'+(st<4?'Próximo':'Criar conta e começar')+'</button></div><p class="note">'+(CLOUD?'Sem senha: o acesso é a sua conta do Claude, e os dados ficam só seus.':'Sem senha nem conta: os dados ficam só neste aparelho.')+' Isto não substitui médico ou nutricionista.</p></section></div>';
@@ -3502,7 +3518,7 @@ function pdTrend(){
 /* compara o ritmo real de peso com o esperado na fase atual e sugere o ajuste de calorias */
 function pdAdvice(){
   var P=S.profile,k=dkey(new Date()),ph=pdPhase(k),tr=pdTrend(),R=calc(P);
-  var mode=ph?ph.k:(P.obj==='perder'?'def':(P.obj==='ganhar'?'sup':'man')),dv=ph?(ph.k==='def'?ph.v:(ph.k==='sup'?-ph.v:0)):R.deficit;
+  var mode=ph?ph.k:(isCut(P.obj)?'def':(P.obj==='ganhar'?'sup':'man')),dv=ph?(ph.k==='def'?ph.v:(ph.k==='sup'?-ph.v:0)):R.deficit;
   var w=curWeight(),exp=-dv*7/7700;
   if(!tr)return {txt:'Para eu sugerir ajustes, pese-se em jejum pelo menos 3 vezes por semana por 2 a 3 semanas. Hoje há poucas pesagens recentes.',adj:0,mode:mode};
   var s=tr.slope,pct=s/w*100,txt='Seu peso está variando cerca de '+nf(s,2)+' kg por semana ('+nf(pct,2)+'% do peso). O esperado na fase atual é '+nf(exp,2)+' kg por semana. ',adj=0;
@@ -3515,7 +3531,7 @@ function pdAdvice(){
     else if(pct<0.1){adj=150;txt+='O ganho está lento. Subir cerca de 150 kcal por dia.';}
     else txt+='Está no ritmo. Mantenha.';
   }else{
-    if(Math.abs(pct)>0.25){adj=pct>0?-100:100;txt+='O peso está mudando mais do que o esperado na manutenção. Ajustar cerca de 100 kcal por dia.';}
+    if(Math.abs(pct)>0.25){txt+='O peso está mudando mais do que o esperado na manutenção. '+(pct>0?'Coma cerca de 100 kcal a menos por dia.':'Coma cerca de 100 kcal a mais por dia.');}
     else txt+='Peso estável, como previsto na manutenção.';
   }
   return {txt:txt,adj:adj,mode:mode};
@@ -3526,9 +3542,8 @@ function pdApplyAdvice(adj){
   if(ph){
     if(ph.k==='def')ph.v=clamp(ph.v-adj,100,1000);
     else if(ph.k==='sup')ph.v=clamp(ph.v+adj,100,800);
-    else{/* manutenção: adj>0 sobe calorias (superávit pequeno), adj<0 reduz */}
   }else{
-    if(P.obj==='perder')P.def=clamp(P.def-adj,100,1000);
+    if(isCut(P.obj))P.def=clamp(P.def-adj,100,1000);
     else if(P.obj==='ganhar')P.def=clamp(P.def+adj,100,800);
   }
   saveProfile();
@@ -3538,7 +3553,8 @@ function pdCopyMeals(from,to){
   mealSlots().forEach(function(i){
     if(i===XI)return;
     if(d.m[i]&&d.m[i].d)return;
-    var items=mealItems(from,i).map(function(x){return {k:x.k,g:x.g};});
+    var items=mealItems(from,i).map(function(x){return Object.assign({},x);});
+    if(!items.length&&d.m[i]&&d.m[i].it&&d.m[i].it.length)return;/* origem vazia não apaga o que já foi montado */
     d.m[i]={d:false,it:items};
   });
   saveDay(to);
@@ -3701,7 +3717,28 @@ function viewSuplementos(){
 var TABS=['sistema','refeicoes','treino','evolucao','ajustes'];
 var ALIAS={hoje:'sistema',progresso:'evolucao',dieta:'refeicoes'};
 function route(){var h=(location.hash||'#sistema').slice(1);h=ALIAS[h]||h;return VIEWS[h]?h:'sistema';}
+/* identifica o elemento em foco para devolvê-lo depois de redesenhar a tela (teclado e leitor de tela) */
+function focusKey(){
+  var a=document.activeElement;if(!a||a===document.body||!a.closest||!a.closest('#view,#tabs'))return null;
+  if(a.id)return '#'+CSS.escape(a.id);
+  var q=a.tagName.toLowerCase(),n=0;
+  Array.prototype.forEach.call(a.attributes,function(x){if(x.name.indexOf('data-')===0||(q.indexOf('a')===0&&x.name==='href')){q+='['+x.name+'="'+CSS.escape(x.value)+'"]';n++;}});
+  return n?q:null;
+}
+/* quem sai de um campo tocando num botão dispara 'change' antes do clique: redesenhar nessa hora trocaria o botão e perderia o toque.
+   Por isso, dentro de 'change', o redesenho espera o dedo (ou o mouse) soltar. */
+var inChange=false,ptrDown=false,pendR=false;
+function lateRender(){if(pendR&&!ptrDown)render();}
+document.addEventListener('pointerdown',function(e){ptrDown=!(e.target&&e.target.closest&&e.target.closest('select'));},true);/* a lista nativa pode não avisar que o toque acabou */
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){ptrDown=false;if(pendR)setTimeout(lateRender,30);},true);});
 function render(){
+  if(inChange){pendR=true;setTimeout(lateRender,0);return;}
+  pendR=false;
+  var fk=focusKey();
+  draw();
+  if(fk&&!ui.modals.length&&(!document.activeElement||document.activeElement===document.body)){var el=$(fk);if(el)el.focus({preventScroll:true});}
+}
+function draw(){
   var r=route();if(r!=='ajustes')ui.autoMsg='';
   if(S.profile.setup&&ui.cur&&ui.cur>=dkey(new Date())){tpApply(ui.cur);muSync(ui.cur);}
   if(!S.profile.setup){$('#tabs').innerHTML='';$('#view').innerHTML=viewSetup();setSync(syncState);renderModal();return;}
@@ -3723,11 +3760,13 @@ function wipeAll(){
 function doImport(){
   var txt=($('#imp-t')||{value:''}).value.trim(),o;
   try{o=JSON.parse(txt);}catch(e){ui.impMsg='O texto não é um JSON válido.';render();return;}
+  if(o&&o.app==='afterglow-plano'&&!S.profile.setup){ui.impMsg='Isto é um plano, não uma cópia. Crie a conta primeiro e depois importe o plano em Ajustes.';render();return;}
   if(o&&o.app==='afterglow-plano'){doImportPlan(txt,'impMsg');return;}
   if(!o||typeof o!=='object'||!o.profile||!o.days){ui.impMsg='O arquivo não tem perfil e dias.';render();return;}
   if(o.schema&&o.schema>SV){ui.impMsg='Esta cópia vem de uma versão mais nova do app (esquema '+o.schema+'). Atualize o app antes de importar.';render();return;}
-  var now=Date.now();
-  S.profile=normProfile(o.profile);S.profile.u=now;S.days=o.days;S.foods=normFoods(o.foods);S.foods.u=now;
+  var now=Date.now(),dias={};
+  Object.keys(o.days).forEach(function(k){var d=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&d&&typeof d==='object'&&!Array.isArray(d))dias[k]=d;});
+  S.profile=normProfile(o.profile);S.profile.u=now;S.days=dias;S.foods=normFoods(o.foods);S.foods.u=now;
   dirty.add('profile');dirty.add('foods');
   Object.keys(S.days).forEach(function(k){S.days[k].u=now;dirty.add('d-'+k);});
   persist();ui.impMsg='Importado: '+Object.keys(S.days).length+' dias.';render();
@@ -3788,7 +3827,8 @@ function doImportPlan(txtArg,mk){
     for(var i=0;i<total;i++){
       var k=dkey(addDays(pkey(a0),i)),d=S.days[k];
       if(d&&d.ws&&Object.keys(d.ws).length){nsk++;idx++;continue;}
-      if(pular[k]||(tr.pularFimDeSemanaPlantao&&typeOf(k)==='plantao'&&(pkey(k).getDay()===0||pkey(k).getDay()===6))){plSet(k,{r:1,n:'Sem treino: fim de semana de plantão'});ndias++;continue;}
+      if(pular[k]){plSet(k,{r:1,n:'Descanso'});ndias++;continue;}
+      if((tr.pularFimDeSemanaPlantao&&typeOf(k)==='plantao'&&(pkey(k).getDay()===0||pkey(k).getDay()===6))){plSet(k,{r:1,n:'Sem treino: fim de semana de plantão'});ndias++;continue;}
       var e=cic[idx%cic.length];idx++;
       var ent=e.r?{r:1}:{mu:e.mu.slice()};if(e.n)ent.n=e.n;
       plSet(k,ent);ndias++;
@@ -3915,8 +3955,8 @@ function act(a,b){
   if(a==='copyprev'){
     var pk=dkey(addDays(pkey(k),-1)),pd=S.days[pk],td=S.days[k];
     if(!pd||!pd.m){ui.msg='O dia anterior não tem refeições registradas.';render();return;}
-    if(td&&td.m&&Object.keys(td.m).some(function(x){return td.m[x]&&(td.m[x].d||(td.m[x].it&&td.m[x].it.length&&x==='6'));})){ui.msg='Hoje já tem refeições marcadas. Desmarque-as antes de copiar.';render();return;}
-    edit(k).m=JSON.parse(JSON.stringify(pd.m));saveDay(k);render();return;
+    if(td&&td.m&&Object.keys(td.m).some(function(x){return td.m[x]&&td.m[x].d;})){ui.msg='Hoje já tem refeições marcadas. Desmarque-as antes de copiar.';render();return;}
+    pdCopyMeals(pk,k);ui.msg='Copiei as refeições do dia anterior. Marque cada uma quando comer.';render();return;
   }
   if(a==='water'){var d=edit(k),nn=+b.dataset.n,cur=Math.round((d.w||0)/250);d.w=(cur===nn?nn-1:nn)*250;saveDay(k);render();return;}
   if(a==='sup'){var d2=edit(k);d2.s=d2.s||{};d2.s[b.dataset.s]=!d2.s[b.dataset.s];saveDay(k);render();return;}
@@ -3986,7 +4026,8 @@ function act(a,b){
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.modals.length){ui.modals.shift();renderModal();}});
-document.addEventListener('change',function(e){
+document.addEventListener('change',function(e){inChange=true;try{onChange(e);}finally{inChange=false;}});
+function onChange(e){
   var t=e.target;
   if(t&&t.id==='ph-f'){
     var pf=t.files&&t.files[0];if(!pf)return;
@@ -4030,12 +4071,12 @@ document.addEventListener('change',function(e){
   if(f==='mod'){S.profile.mods[t.dataset.k]=t.checked;saveProfile();render();return;}
   if(f==='care'){S.profile.care=t.checked;saveProfile();render();return;}
   if(f==='g'){var g=num(t.value);if(g==null||g<0)return;var i=+t.dataset.i,j=+t.dataset.j;setMeal(k,i,function(m){m.it[j].g=g;});render();return;}
-  if(f==='day'){var d=edit(k),v=num(t.value);if(v==null)delete d[t.dataset.k];else d[t.dataset.k]=v;saveDay(k);setTimeout(function(){var a=document.activeElement,key=a&&a.dataset&&a.dataset.f==='day'?a.dataset.k:null;render();if(key){var el=$('[data-f="day"][data-k="'+key+'"]');if(el)el.focus();}},0);return;}
+  if(f==='day'){var d=edit(k),v=num(t.value);if(v==null)delete d[t.dataset.k];else d[t.dataset.k]=v;saveDay(k);render();return;}
   if(f==='set'){var sid=lockSid(k),ws=wsOf(k,sid,true),e2=t.dataset.e,ix=+t.dataset.i;ws.sets[e2]=ws.sets[e2]||[];var c=ws.sets[e2][ix]||{};var v2=num(t.value);if(v2==null)delete c[t.dataset.k];else c[t.dataset.k]=v2;ws.sets[e2][ix]=c;saveDay(k);return;}
   if(f==='wsmin'){var s3=lockSid(k),w3=wsOf(k,s3,true),v4=num(t.value);if(v4==null||v4<=0)delete w3.min;else w3.min=v4;saveDay(k);var sk=$('#skc');if(sk)sk.textContent='Gasto estimado da sessão: '+nf(sessKcal(s3,w3,S.profile.w))+' kcal';return;}
   if(f==='cd'){var sid2=lockSid(k),w2=wsOf(k,sid2,true);w2.c=w2.c||{};if(t.dataset.k==='mod')w2.c.mod=t.value;else{var v3=num(t.value);if(v3==null)delete w2.c[t.dataset.k];else w2.c[t.dataset.k]=v3;}saveDay(k);var pe=$('#pace');if(pe)pe.textContent=paceHTML(w2.c);var sk2=$('#skc');if(sk2)sk2.textContent='Gasto estimado da sessão: '+nf(sessKcal(sid2,w2,S.profile.w))+' kcal';return;}
   if(f==='p'){setP(t);saveProfile();if(t.dataset.k==='obj')render();return;}
-});
+}
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='fq'){ui.fq=t.value;var fl=$('#flist');if(fl)fl.innerHTML=foodsHTML();return;}
@@ -4092,7 +4133,18 @@ function setP(t){
 }
 window.addEventListener('hashchange',render);
 
+/* app deixado aberto de um dia para o outro: ao voltar, abre no dia de hoje. Só depois de 1 hora fora,
+   para não trocar de dia no meio de um treino que passa da meia-noite. */
+var awayAt=0,awayDay='';
+document.addEventListener('visibilitychange',function(){
+  var t=dkey(new Date());
+  if(document.hidden){awayAt=Date.now();awayDay=t;return;}
+  if(awayDay&&awayDay!==t&&ui.cur===awayDay&&Date.now()-awayAt>36e5){ui.cur=t;render();}
+});
+
 load();render();initCloud();
+/* pede ao navegador para não apagar os dados sozinho quando faltar espaço */
+if(!CLOUD&&S.profile.setup&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var hadSW=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!rl){rl=1;location.reload();}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
