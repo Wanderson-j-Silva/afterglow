@@ -3092,6 +3092,8 @@ function viewAjustes(){
     +sel('Objetivo','obj',[['recomp','Recomposição'],['perder','Perder peso'],['manter','Manter peso'],['ganhar','Ganhar massa']])+fld('Peso-alvo (kg)','goal',{step:'0.5'})+(P.obj==='manter'?'':fld(P.obj==='ganhar'?'Superávit diário (kcal)':'Déficit mínimo diário (kcal)','def',{step:'10'}))+fld('Proteína mínima diária (g)','prmin',{step:'5'})+fld('Proteína alvo (g por kg)','prot',{step:'0.1'})+fld('Gordura (g por kg)','fat',{step:'0.05'})+fld('Meta de água (ml)','water',{step:'250'})
     +'</div><p class="note" id="automsg" aria-live="polite">'+esc(ui.autoMsg||'')+'</p></section></div>';
   h+='<section class="card"><div class="eyebrow">Rotina e treino</div>'+routineHTML(P,'p',{names:true})+sessAfHTML(P,'p',true)+'<div class="fields" style="margin-top:8px">'+planHTML(P,'p',true)+'</div><p class="note">Atividade fora do treino não inclui o treino: o gasto dele vem do que você registra na tela Treino. O dia sem treino marcado vira descanso; dá para mudar em qualquer dia.</p></section>';
+  h+='<section class="card"><div class="eyebrow">Férias ou dias fora da rotina</div><p class="sub" style="margin:0 0 10px">Marque um período como dia livre (sem plantão ou trabalho). Vale para o planejamento de treino e para o gasto de cada dia.</p><div class="fields"><label class="fld"><span>De</span><input type="date" id="fe-a" aria-label="Início"></label><label class="fld"><span>Até</span><input type="date" id="fe-b" aria-label="Fim"></label></div><div class="chips" style="margin-top:10px"><button class="ghost" data-a="feriasset">Marcar como '+esc(P.routine.names.folga||'dia livre')+'</button><button class="ghost" data-a="feriasclr">Voltar à rotina normal</button></div>'+(ui.feMsg?'<p class="note" role="status" style="color:var(--cyan)">'+esc(ui.feMsg)+'</p>':'')+'</section>';
+  ui.feMsg='';
   h+='<section class="card"><div class="eyebrow">Alimentação</div>'+mealsHTML()+'</section>';
   h+='<section class="card"><div class="eyebrow">Resultado</div><div id="res">'+resultsHTML()+'</div><p class="note">As metas acima alimentam as telas Sistema e Dieta. Referência: proteína de 1,6 a 2,2 g/kg com treino de força. Isto não substitui médico ou nutricionista.</p></section>';
   if(P.routine.mode!=='livre'){
@@ -3733,28 +3735,45 @@ function doImportPlan(){
   if(pf.af!=null&&P.afv!==2)P.afv=2;
   if(pf.mods&&typeof pf.mods.taf==='boolean')P.mods.taf=pf.mods.taf;
   if(ch.length)out.push('metas e perfil ('+ch.length+' campos)');
-  /* treino: ciclo repetido a partir de uma data */
-  var tr=o.treino;
-  if(tr&&Array.isArray(tr.ciclo)&&tr.ciclo.length>=1&&tr.ciclo.length<=14){
-    var ok={};MUS.forEach(function(m){ok[m[0]]=1;});
+  /* rotina: plantão em ciclo (ex.: 12x36) com âncora e férias */
+  var ro=o.rotina;
+  if(ro&&/^\d{4}-\d{2}-\d{2}$/.test(String(ro.ancora||''))){
+    var len=clamp(Math.round(num(ro.ciclo&&ro.ciclo.len)||2),2,14),wk=clamp(Math.round(num(ro.ciclo&&ro.ciclo.work)||1),1,len-1);
+    P.routine.mode='ciclo';P.routine.cycle={len:len,work:wk};P.anchor=ro.ancora;
+    if(ro.nomes){if(ro.nomes.plantao)P.routine.names.plantao=String(ro.nomes.plantao).slice(0,24);if(ro.nomes.folga)P.routine.names.folga=String(ro.nomes.folga).slice(0,24);}
+    var nfer=0;
+    (Array.isArray(ro.ferias)?ro.ferias:[]).slice(0,6).forEach(function(f){
+      var fa=dayOf(f.de,null),fb=dayOf(f.ate,null);if(!fa||!fb||fb<fa)return;
+      for(var j=0;j<=400;j++){var kj=dkey(addDays(pkey(fa),j));if(kj>fb)break;edit(kj).type='folga';saveDay(kj);nfer++;}
+    });
+    out.push('rotina em ciclo '+wk+'x'+(len-wk)+' a partir de '+ro.ancora.split('-').reverse().join('/')+(nfer?', '+nfer+' dias de férias como folga':''));
+  }
+  /* treino: um ou mais blocos, cada um com um ciclo repetido a partir de uma data */
+  var trs=Array.isArray(o.treino)?o.treino:(o.treino?[o.treino]:[]),okm={},ndias=0,nsk=0,nblk=0;
+  MUS.forEach(function(m){okm[m[0]]=1;});
+  trs.slice(0,8).forEach(function(tr){
+    if(!tr||!Array.isArray(tr.ciclo)||tr.ciclo.length<1||tr.ciclo.length>14)return;
     var cic=tr.ciclo.map(function(e){
-      if(e&&e.r)return {r:1,n:String(e.n||'').slice(0,120)};
-      var mu=(Array.isArray(e)?e:(e&&e.mu)||[]).filter(function(m){return ok[m];});
-      return mu.length?{mu:mu.slice(0,8),n:String((e&&e.n)||'').slice(0,120)}:{r:1,n:''};
+      if(e&&e.r)return {r:1,n:String(e.n||'').slice(0,160)};
+      var mu=(Array.isArray(e)?e:(e&&e.mu)||[]).filter(function(m){return okm[m];});
+      return mu.length?{mu:mu.slice(0,8),n:String((e&&e.n)||'').slice(0,160)}:{r:1,n:''};
     });
     var tp=tpOf();if(tr.st==='nat'||tr.st==='enh')tp.st=tr.st;
-    var a0=dayOf(tr.inicio,today),weeks=clamp(Math.round(num(tr.semanas)||4),1,52),total=weeks*7,idx=0,done=0,sk=0;
+    var a0=dayOf(tr.inicio,today),b0=dayOf(tr.ate,null),idx=0;
+    var total=b0?Math.max(0,dayDiff(pkey(b0),pkey(a0))+1):clamp(Math.round(num(tr.semanas)||4),1,52)*7;
+    total=clamp(total,0,370);
     var pular={};(Array.isArray(tr.descansos)?tr.descansos:[]).forEach(function(x){var kx=dayOf(x,null);if(kx)pular[kx]=1;});
     for(var i=0;i<total;i++){
       var k=dkey(addDays(pkey(a0),i)),d=S.days[k];
-      if(d&&d.ws&&Object.keys(d.ws).length){sk++;idx++;continue;}
-      if(pular[k]){plSet(k,{r:1,n:'Descanso (plantão)'});done++;continue;}
+      if(d&&d.ws&&Object.keys(d.ws).length){nsk++;idx++;continue;}
+      if(pular[k]||(tr.pularFimDeSemanaPlantao&&typeOf(k)==='plantao'&&(pkey(k).getDay()===0||pkey(k).getDay()===6))){plSet(k,{r:1,n:'Sem treino: fim de semana de plantão'});ndias++;continue;}
       var e=cic[idx%cic.length];idx++;
       var ent=e.r?{r:1}:{mu:e.mu.slice()};if(e.n)ent.n=e.n;
-      plSet(k,ent);done++;
+      plSet(k,ent);ndias++;
     }
-    out.push('treino planejado: '+done+' dias a partir de '+a0.split('-').reverse().join('/')+(sk?' ('+sk+' já treinado(s) mantido(s))':''));
-  }
+    nblk++;
+  });
+  if(nblk)out.push('treino planejado: '+ndias+' dias em '+nblk+' bloco'+(nblk>1?'s':'')+(nsk?' ('+nsk+' já treinado(s) mantido(s))':''));
   /* dieta: fases por data */
   if(Array.isArray(o.dieta)){
     var nd=0;
@@ -3927,6 +3946,16 @@ function act(a,b){
   if(a==='photodel'){S.profile.photo='';ui.phMsg='';saveProfile();render();return;}
   if(a==='import'){doImport();return;}
   if(a==='plimport'){doImportPlan();return;}
+  if(a==='feriasset'||a==='feriasclr'){
+    var fa=($('#fe-a')||{value:''}).value,fb=($('#fe-b')||{value:''}).value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(fa)||!/^\d{4}-\d{2}-\d{2}$/.test(fb)||fb<fa){ui.feMsg='Escolha as datas de início e de fim.';render();return;}
+    var nfe=0;
+    for(var q=0;q<=400;q++){var kq=dkey(addDays(pkey(fa),q));if(kq>fb)break;
+      if(a==='feriasset'){edit(kq).type='folga';saveDay(kq);}
+      else if(S.days[kq]&&S.days[kq].type){delete S.days[kq].type;saveDay(kq);}
+      nfe++;}
+    ui.feMsg=(a==='feriasset'?'Marcados como dia livre: ':'Rotina normal restaurada em ')+nfe+' dia(s).';render();return;
+  }
   if(a==='delall'){ui.confirmDel=true;render();return;}
   if(a==='delcancel'){ui.confirmDel=false;render();return;}
   if(a==='delconfirm'){wipeAll();return;}
