@@ -70,10 +70,29 @@ var tx0=document.getElementById('view').textContent;
 ok('última carga sem NaN',tx0.indexOf('última vez: 50,0 kg × 8')>-1&&tx0.indexOf('NaN')<0);
 /* programa salvo não some sem confirmação */
 T.S.profile.plan='gen';T.S.profile.prog=x("cleanProg({sess:[{id:'P1',n:'Meu treino',k:'full',ex:[{id:'sup',s:3,lo:8,hi:12}]}]})");
-T.S.days[k]={};T.render();
+T.S.days[k]={rest:false};T.render();
 function mv(){document.querySelector('[data-a=txmv][data-d="1"]').click();}
 mv();ok('programa salvo é mantido no primeiro toque',T.S.profile.prog.sess[0].n==='Meu treino'&&document.body.textContent.indexOf('Repita a ação')>-1);
 mv();ok('repetir a ação confirma a troca',T.S.profile.plan==='prog'&&T.S.profile.prog.sess[0].n!=='Meu treino');
+/* tela Treino simplificada: tudo continua lá e funciona */
+T.S.profile.plan='gen';T.S.profile.prog=null;T.S.days[k]={rest:false};T.ui.xo={};T.ui.sec={};T.render();
+var V=document.getElementById('view'),q=function(s){return V.querySelector(s);};
+ok('nenhuma função do Treino sumiu',['mutog','mupre','plgo','txwu','txall','txtog','txwadd','txmv','txdel','txaxt','txadd','txaddc','done','pgedit','tcmonth','tcgo','actadd','rest','figt','set'].every(function(a){return q('[data-a='+a+']');})&&['sesssel','xsw','wsmin','txq','txg','txall','set'].every(function(a){return q('[data-f='+a+']');}));
+var ab=function(){return [].map.call(V.querySelectorAll('.xcard.open [data-a=txtog]'),function(b){return b.dataset.e;});},e1=ab();
+ok('só o primeiro exercício vem aberto',e1.length===1);
+while(ab()[0]===e1[0]&&q('.xcard.open [data-a=set][aria-pressed=false]'))q('.xcard.open [data-a=set][aria-pressed=false]').click();
+ok('terminar as séries abre o próximo exercício',ab().length===1&&ab()[0]!==e1[0]);
+q('[data-a=txtog][data-e="'+e1[0]+'"]').click();T.render();
+ok('exercício feito pode ser reaberto',ab().indexOf(e1[0])>-1);
+q('summary[data-v=cal]').click();T.render();
+ok('seção aberta continua aberta ao redesenhar',q('summary[data-v=cal]').parentNode.open);
+q('[data-a=txwu]').click();ok('aquecimento do treino aparece',!!q('.wucard'));
+q('[data-a=done]').click();ok('concluir sessão funciona',T.workedOut(k));
+T.S.days[k]={rest:false};T.render();q('[data-a=rest][data-v="1"]').click();
+ok('descanso mostra só o essencial',!q('.xcard')&&!!q('[data-a=rest][data-v="0"]'));
+q('[data-a=rest][data-v="0"]').click();ok('treinar mesmo assim traz o treino de volta',!!q('.xcard'));
+T.S.days[k]={sid:'',rest:false};T.render();ok('sem treino pronto, o seletor aparece direto',!!q('.focus [data-a=mutog]')&&q('summary[data-v=ativ]').parentNode.open);
+q('[data-a=mutog][data-v=pei]').click();ok('marcar músculo monta o treino',V.querySelectorAll('.xcard').length>0);
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
