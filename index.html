@@ -679,7 +679,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.27-g';
+var APPV='2026.12.27-h';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -3380,7 +3380,11 @@ function plSet(k,e){
 }
 function plApplySplit(){
   var pl=plS(),P=S.profile,wd=plWd(),sp=pl.sp==='auto'?plSuggest(wd.length,P).id:pl.sp,spl=PL_SPL[sp];if(!spl)return;
-  var tp=tpOf(),today=dkey(new Date()),i=0,idx=0,total=pl.rep*7,changed=0,skipped=0;
+  var tp=tpOf(),hoje=dkey(new Date()),today=plStart(),i=0,idx=0,total=pl.rep*7,changed=0,skipped=0;
+  for(var x=hoje;x<today;x=dkey(addDays(pkey(x),1))){
+    if(S.days[x]&&S.days[x].ws&&Object.keys(S.days[x].ws).length)continue;
+    if(!tp.days[x]||pl.antes==='desc')plSet(x,{r:1});
+  }
   for(i=0;i<total;i++){
     var k=dkey(addDays(pkey(today),i)),dw=pkey(k).getDay(),d=S.days[k];
     if(d&&d.ws&&Object.keys(d.ws).length){skipped++;if(wd.indexOf(dw)>-1)idx++;continue;}
@@ -3389,7 +3393,7 @@ function plApplySplit(){
     changed++;
   }
   saveProfile();
-  pl.msg='Pronto: '+spl.n+' planejado por '+pl.rep+' semana'+(pl.rep>1?'s':'')+' ('+changed+' dias a partir de hoje).'+(skipped?' '+skipped+' dia(s) já treinado(s) ficaram como estavam.':'');
+  pl.msg='Pronto: '+spl.n+' planejado por '+pl.rep+' semana'+(pl.rep>1?'s':'')+' ('+changed+' dias a partir de '+(today===hoje?'hoje':fmtD(today))+').'+(skipped?' '+skipped+' dia(s) já treinado(s) ficaram como estavam.':'');
 }
 function plRepeatWeek(){
   var pl=plS(),tp=tpOf(),mon=plMon(pl.sel),today=dkey(new Date()),w,i,n=0;
@@ -3412,12 +3416,13 @@ function plAct(a,b){
   if(a==='plsel'){var nk=b.dataset.d;pl.ed=!(pl.ed&&nk===k);pl.sel=nk;if(pl.vw!=='mes')pl.m=nk.slice(0,7);render();return;}
   if(a==='plst'){tp.st=v==='enh'?'enh':'nat';saveProfile();render();return;}
   if(a==='plwd'){var w=plWd().slice(),i=w.indexOf(+v);if(i>-1)w.splice(i,1);else w.push(+v);w.sort();pl.wd=w;render();return;}
+  if(a==='plini'){pl.ini=b.dataset.d;render();return;}
   if(a==='plsp'){pl.sp=v;render();return;}
   if(a==='plapply'){
-    if(plFuture()&&!cf){pl.cf=a;render();return;}
-    plApplySplit();pl.man=false;pl.ed=false;sec.plb=false;sec.plw=false;
+    if(plHit()&&!cf){pl.cf=a;render();return;}
+    var t0=plStart();plApplySplit();pl.ini=null;pl.antes='man';pl.man=false;pl.ed=false;sec.plb=false;sec.plw=false;
     /* mostra a semana do primeiro treino, não a de hoje se ela já acabou */
-    var t0=dkey(new Date());Object.keys(tp.days).sort().some(function(x){if(x>=t0&&!tp.days[x].r){pl.sel=x;pl.m=x.slice(0,7);return true;}return false;});
+    Object.keys(tp.days).sort().some(function(x){if(x>=t0&&!tp.days[x].r){pl.sel=x;pl.m=x.slice(0,7);return true;}return false;});
     render();window.scrollTo(0,0);return;
   }
   if(a==='plmu'){
@@ -3442,6 +3447,8 @@ function plAct(a,b){
 }
 function planChange(t){
   var f=t.dataset.f,pl=plS();
+  if(f==='plini'){var lim=dkey(addDays(new Date(),366));pl.cf=null;pl.ini=/^\d{4}-\d\d-\d\d$/.test(t.value)?(t.value>lim?lim:t.value):null;render();return;}
+  if(f==='plantes'){pl.cf=null;pl.antes=t.value==='desc'?'desc':'man';render();return;}
   if(f==='plrep'){pl.cf=null;pl.rep=clamp(parseInt(t.value,10)||4,1,52);render();return;}
   if(f.indexOf('pd')===0){pdChange(t);return;}
   if(f.indexOf('sx')===0){sxChange(t);return;}
@@ -3483,21 +3490,35 @@ function plWeekName(mon){
 /* pede um segundo toque antes de apagar ou trocar o que já está planejado */
 function plAsk(id,txt){return plS().cf===id?'<p class="note warn" role="alert">'+esc(txt)+'</p>':'';}
 function plSplName(id){return PL_SPL[id].n.replace(/ \(ABC\)/,'');}
+/* dia em que o plano começa: hoje, se a pessoa não escolheu ou se a data já passou */
+function plStart(){var t=dkey(new Date()),x=plS().ini;return x&&x>t?x:t;}
+/* treinos já planejados entre hoje e o início escolhido */
+function plBefore(){var t=dkey(new Date()),a=plStart(),d=tpOf().days;return Object.keys(d).filter(function(k){return k>=t&&k<a&&!d[k].r;}).length;}
+/* dias planejados que serão trocados ao montar */
+function plHit(){
+  var pl=plS(),a=plStart(),b=dkey(addDays(pkey(a),pl.rep*7-1)),lo=pl.antes==='desc'?dkey(new Date()):a,d=tpOf().days;
+  return Object.keys(d).filter(function(k){return k>=lo&&k<=b;}).length;
+}
 /* passo a passo para montar o plano, com a semana pronta à vista antes de confirmar */
 function plBuildHTML(){
-  var P=S.profile,pl=plS(),wd=plWd(),sg=plSuggest(wd.length,P),cur=pl.sp==='auto'?sg.id:pl.sp,spl=PL_SPL[cur],h='',today=new Date(),idx=0;
+  var P=S.profile,pl=plS(),wd=plWd(),sg=plSuggest(wd.length,P),cur=pl.sp==='auto'?sg.id:pl.sp,spl=PL_SPL[cur],h='',ini=plStart(),hoje=dkey(new Date()),d0=pkey(ini),idx=0;
   h+='<h3 class="plq">1. Que dias você treina?</h3><div class="chips dows" role="group" aria-label="Dias de treino">'+[1,2,3,4,5,6,0].map(function(i){var on=wd.indexOf(i)>-1;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plwd" data-v="'+i+'" aria-pressed="'+on+'">'+PL_DOW[i]+'</button>';}).join('')+'</div>';
   if(!wd.length)return h+'<p class="note warn">Marque pelo menos um dia.</p>';
-  h+='<h3 class="plq">2. Veja como fica a semana</h3><p class="sub" style="margin:0"><b>'+esc(plSplName(cur))+'</b>'+(cur===sg.id?' <span class="plrec">recomendada</span>':'')+'</p><ul class="plprev">';
-  for(var i=0;i<7;i++){var dw=addDays(today,i).getDay();if(wd.indexOf(dw)<0)continue;h+='<li><b>'+PL_DOW[dw]+'</b><span>'+esc(plNames(spl.days[idx%spl.days.length]))+'</span></li>';idx++;}
+  var quick=[['Hoje',hoje],['Amanhã',dkey(addDays(new Date(),1))]],seg=dkey(addDays(pkey(plMon(hoje)),7));if(seg!==quick[1][1])quick.push(['Segunda',seg]);
+  h+='<h3 class="plq">2. Quando começa?</h3><div class="chips" role="group" aria-label="Início do plano">'+quick.map(function(q){var on=q[1]===ini;return '<button type="button" class="chip'+(on?' on':'')+'" data-a="plini" data-d="'+q[1]+'" aria-pressed="'+on+'">'+q[0]+'</button>';}).join('')+'</div><label class="fld" style="margin-top:10px"><span>Ou escolha a data</span><input type="date" data-f="plini" min="'+hoje+'" value="'+ini+'"></label>';
+  var first=ini;while(wd.indexOf(pkey(first).getDay())<0)first=dkey(addDays(pkey(first),1));
+  h+='<p class="note" style="color:var(--cyan)">Primeiro treino: '+esc(pkey(first).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'.</p>';
+  if(plBefore())h+='<label class="fld"><span>Treinos já planejados antes do início</span><select data-f="plantes"><option value="man">Manter como estão</option><option value="desc"'+(pl.antes==='desc'?' selected':'')+'>Trocar por descanso</option></select></label>';
+  h+='<h3 class="plq">3. Veja como fica a semana</h3><p class="sub" style="margin:0"><b>'+esc(plSplName(cur))+'</b>'+(cur===sg.id?' <span class="plrec">recomendada</span>':'')+'</p><ul class="plprev">';
+  for(var i=0;i<7;i++){var dw=addDays(d0,i).getDay();if(wd.indexOf(dw)<0)continue;h+='<li><b>'+PL_DOW[dw]+'</b><span>'+esc(plNames(spl.days[idx%spl.days.length]))+'</span></li>';idx++;}
   h+='</ul>';
   if(spl.d!==wd.length)h+='<p class="note warn">Esta divisão tem '+spl.d+' treinos e você marcou '+wd.length+' dia'+(wd.length>1?'s':'')+': a sequência continua na ordem de uma semana para a outra.</p>';
   var opt=function(v,id,rec){var on=pl.sp===v||(pl.sp==='auto'&&v===sg.id);return '<button type="button" class="txo plo'+(on?' on':'')+'" data-a="plsp" data-v="'+v+'" aria-pressed="'+on+'"><span><b>'+esc(plSplName(id))+(rec?' <span class="plrec">recomendada</span>':'')+'</b><small>'+esc(PL_SPL[id].t)+'</small></span></button>';};
   h+=secHTML('pldiv','Por que esta divisão, e outras opções','<p class="note">'+esc(cur===sg.id?sg.why:spl.t)+'</p><div class="txr">'+opt('auto',sg.id,true)+sg.alt.map(function(id){return opt(id,id,false);}).join('')+'</div>',false,'more xopt');
-  h+='<h3 class="plq">3. Por quanto tempo?</h3>'+plRepSel('Duração do plano');
-  var n=plFuture(),cf=pl.cf==='plapply';
-  h+=plAsk('plapply','Já existem '+n+' dias planejados. Os que caem nessas '+pl.rep+' semana'+(pl.rep>1?'s':'')+' serão trocados. Toque de novo para confirmar.');
-  h+='<button type="button" class="btn tdone" data-a="plapply">'+(cf?'Confirmar e trocar o plano':'Montar meu plano')+'</button><p class="note">Começa hoje. Os outros dias viram descanso, e dá para mudar qualquer dia depois. Dias já treinados não mudam.</p>';
+  h+='<h3 class="plq">4. Por quanto tempo?</h3>'+plRepSel('Duração do plano');
+  var n=plHit(),cf=pl.cf==='plapply';
+  h+=plAsk('plapply',(n===1?'1 dia já planejado será trocado':n+' dias já planejados serão trocados')+'. Toque de novo para confirmar.');
+  h+='<button type="button" class="btn tdone" data-a="plapply">'+(cf?'Confirmar e trocar o plano':'Montar meu plano')+'</button><p class="note">'+(ini>hoje?'Até o início, os dias sem plano ficam como descanso. ':'')+'No plano, os dias sem treino viram descanso, e dá para mudar qualquer um depois. Dias já treinados não mudam.</p>';
   return h;
 }
 function plRepSel(lab){
@@ -3546,7 +3567,7 @@ function viewPlano(){
   if(pl.msg){h+='<p class="note" role="status" style="color:var(--cyan);margin:0 0 14px">'+esc(pl.msg)+'</p>';pl.msg='';}
   if(has){
     h+='<section class="card focus"><div class="eyebrow">Seu plano</div><p class="sub" style="margin:0 0 12px">Toque num dia para mudar.</p>'+plWeekHTML()+'</section>';
-    h+=secHTML('plb','Montar outro plano',plBuildHTML(),false);
+    h+=secHTML('plb','Montar outro plano ou mudar o início',plBuildHTML(),false);
   }else{
     h+='<section class="card focus"><div class="eyebrow">Montar plano</div>'+plBuildHTML()+'</section>';
     h+=secHTML('plw','Prefiro montar dia por dia',plWeekHTML(),false);

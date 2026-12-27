@@ -107,6 +107,18 @@ var antes=JSON.stringify(days());tap('[data-a=plsp][data-v=fb2]');tap('[data-a=p
 tap('[data-a=plapply]');ok('segundo toque troca o plano',JSON.stringify(days())!==antes);
 tap('[data-a=plclrall]');ok('limpar pede confirmação',nd()===28);tap('[data-a=plvw][data-v=sem]');tap('[data-a=plclrall]');ok('outro toque no meio cancela a confirmação',nd()===28);
 tap('[data-a=plclrall]');ok('limpar confirmado apaga',nd()===0);
+/* dia de início */
+var hj=T.x("dkey(new Date())"),mais=function(n){return T.x("dkey(addDays(new Date(),"+n+"))");},setF=function(f,v){var e=q('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));T.render();};
+[0,1,2,3,4,5,6].forEach(function(d){var b=q('[data-a=plwd][data-v="'+d+'"]');if(b.getAttribute('aria-pressed')!=='true')tap('[data-a=plwd][data-v="'+d+'"]');});
+setF('plini',mais(10));tap('[data-a=plapply]');
+ok('plano começa no dia escolhido',!!days()[mais(10)].mu&&nd()===38);
+ok('antes do início fica descanso',[0,1,5,9].every(function(n){return days()[mais(n)].r;}));
+ok('a tela abre na semana do início',!!q('.pld [data-d="'+mais(10)+'"]'));
+tap('[data-a=plini][data-d="'+hj+'"]');tap('[data-a=plapply]');tap('[data-a=plapply]');ok('começar hoje continua funcionando',!!days()[hj].mu);
+var velho=JSON.stringify(days()[mais(2)]);setF('plini',mais(5));tap('[data-a=plapply]');tap('[data-a=plapply]');ok('treinos antes do início são mantidos por padrão',JSON.stringify(days()[mais(2)])===velho);
+setF('plini',mais(5));setF('plantes','desc');tap('[data-a=plapply]');tap('[data-a=plapply]');ok('ou viram descanso se a pessoa pedir',!!days()[mais(2)].r&&!!days()[mais(5)].mu);
+setF('plini','2020-01-01');ok('data passada vira hoje',q('[data-f=plini]').value===hj);
+T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;T.render();
 tap('[data-a=plweek][data-v="1"]');tap('.pld [data-a=plsel]');tap('[data-a=plmu][data-v=pei]');
 ok('montar à mão não troca a tela de lugar',nd()===1&&!!q('.pld.open')&&!!q('.focus [data-a=plapply]'));
 tap('[data-a=plrep]');ok('repetir a semana copia para as próximas',nd()===5);
