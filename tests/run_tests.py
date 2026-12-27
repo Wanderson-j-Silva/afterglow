@@ -77,15 +77,15 @@ mv();ok('repetir a ação confirma a troca',T.S.profile.plan==='prog'&&T.S.profi
 /* tela Treino simplificada: tudo continua lá e funciona */
 T.S.profile.plan='gen';T.S.profile.prog=null;T.S.days[k]={rest:false};T.ui.xo={};T.ui.sec={};T.render();
 var V=document.getElementById('view'),q=function(s){return V.querySelector(s);};
-ok('nenhuma função do Treino sumiu',['mutog','mupre','plgo','txwu','txall','txtog','txwadd','txmv','txdel','txaxt','txadd','txaddc','done','pgedit','tcmonth','tcgo','actadd','rest','figt','set'].every(function(a){return q('[data-a='+a+']');})&&['sesssel','xsw','wsmin','txq','txg','txall','set'].every(function(a){return q('[data-f='+a+']');}));
+ok('nenhuma função do Treino sumiu',['mutog','mupre','plgo','txwu','txall','txtog','txwadd','txmv','txdel','txaxt','txadd','txaddc','done','pgedit','tcgo','tcweek','tcview','pgopen','actadd','rest','figt','set'].every(function(a){return q('[data-a='+a+']');})&&['sesssel','xsw','wsmin','txq','txg','txall','set'].every(function(a){return q('[data-f='+a+']');}));
 var ab=function(){return [].map.call(V.querySelectorAll('.xcard.open [data-a=txtog]'),function(b){return b.dataset.e;});},e1=ab();
 ok('só o primeiro exercício vem aberto',e1.length===1);
 while(ab()[0]===e1[0]&&q('.xcard.open [data-a=set][aria-pressed=false]'))q('.xcard.open [data-a=set][aria-pressed=false]').click();
 ok('terminar as séries abre o próximo exercício',ab().length===1&&ab()[0]!==e1[0]);
 q('[data-a=txtog][data-e="'+e1[0]+'"]').click();T.render();
 ok('exercício feito pode ser reaberto',ab().indexOf(e1[0])>-1);
-q('summary[data-v=cal]').click();T.render();
-ok('seção aberta continua aberta ao redesenhar',q('summary[data-v=cal]').parentNode.open);
+q('summary[data-v=plano]').click();T.render();
+ok('seção aberta continua aberta ao redesenhar',q('summary[data-v=plano]').parentNode.open);
 q('[data-a=txwu]').click();ok('aquecimento do treino aparece',!!q('.wucard'));
 q('[data-a=done]').click();ok('concluir sessão funciona',T.workedOut(k));
 T.S.days[k]={rest:false};T.render();q('[data-a=rest][data-v="1"]').click();
@@ -93,36 +93,64 @@ ok('descanso mostra só o essencial',!q('.xcard')&&!!q('[data-a=rest][data-v="0"
 q('[data-a=rest][data-v="0"]').click();ok('treinar mesmo assim traz o treino de volta',!!q('.xcard'));
 T.S.days[k]={sid:'',rest:false};T.render();ok('sem treino pronto, o seletor aparece direto',!!q('.focus [data-a=mutog]')&&q('summary[data-v=ativ]').parentNode.open);
 q('[data-a=mutog][data-v=pei]').click();ok('marcar músculo monta o treino',V.querySelectorAll('.xcard').length>0);
-/* tela Planejar simplificada */
-T.S.days={};T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;T.ui.sec={};location.hash='#planejar';T.render();
+/* planejar: perguntas dentro do próprio Treino */
 var days=function(){return T.S.profile.tp.days;},nd=function(){return Object.keys(days()).length;},tap=function(s){var b=q(s);if(!b)throw new Error('sem '+s);b.click();T.render();};
-ok('planejar vazio começa pelo passo a passo com prévia',!!q('.focus [data-a=plapply]')&&q('.plprev').children.length>0);
-var seen={},col=function(){[].forEach.call(V.querySelectorAll('[data-a],[data-f]'),function(b){seen[b.dataset.a||b.dataset.f]=1;});};col();
-var prev=q('.plprev').textContent;tap('[data-a=plsp][data-v=ppl6]');ok('trocar a divisão muda a prévia',q('.plprev').textContent!==prev);
-tap('[data-a=plapply]');ok('montar cria 4 semanas',nd()===28);ok('depois de montar a semana vem primeiro',V.querySelectorAll('.focus .pld').length===7&&!q('.focus [data-a=plapply]'));
-tap('.pld [data-a=plsel]');col();ok('dia abre para editar',!!q('.pld.open [data-a=plmu]'));
-tap('[data-a=plvw][data-v=mes]');col();ok('mês continua disponível',!!q('.cal [data-a=plsel]')&&!!q('[data-a=plmonth]'));tap('[data-a=plvw][data-v=sem]');
-ok('nenhuma função do Planejar sumiu',['plst','plwd','plsp','plapply','plclrall','pgopen','plmonth','plsel','plmu','plpre','plrest','plclr','plopen','plrep'].every(function(a){return seen[a];}));
-var antes=JSON.stringify(days());tap('[data-a=plsp][data-v=fb2]');tap('[data-a=plapply]');ok('montar por cima pede confirmação',JSON.stringify(days())===antes&&!!q('[role=alert]'));
-tap('[data-a=plapply]');ok('segundo toque troca o plano',JSON.stringify(days())!==antes);
-tap('[data-a=plclrall]');ok('limpar pede confirmação',nd()===28);tap('[data-a=plvw][data-v=sem]');tap('[data-a=plclrall]');ok('outro toque no meio cancela a confirmação',nd()===28);
-tap('[data-a=plclrall]');ok('limpar confirmado apaga',nd()===0);
-/* dia de início */
-var hj=T.x("dkey(new Date())"),mais=function(n){return T.x("dkey(addDays(new Date(),"+n+"))");},setF=function(f,v){var e=q('[data-f='+f+']');e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));T.render();};
-[0,1,2,3,4,5,6].forEach(function(d){var b=q('[data-a=plwd][data-v="'+d+'"]');if(b.getAttribute('aria-pressed')!=='true')tap('[data-a=plwd][data-v="'+d+'"]');});
-setF('plini',mais(10));tap('[data-a=plapply]');
-ok('plano começa no dia escolhido',!!days()[mais(10)].mu&&nd()===38);
-ok('antes do início fica descanso',[0,1,5,9].every(function(n){return days()[mais(n)].r;}));
-ok('a tela abre na semana do início',!!q('.pld [data-d="'+mais(10)+'"]'));
-tap('[data-a=plini][data-d="'+hj+'"]');tap('[data-a=plapply]');tap('[data-a=plapply]');ok('começar hoje continua funcionando',!!days()[hj].mu);
-var velho=JSON.stringify(days()[mais(2)]);setF('plini',mais(5));tap('[data-a=plapply]');tap('[data-a=plapply]');ok('treinos antes do início são mantidos por padrão',JSON.stringify(days()[mais(2)])===velho);
-setF('plini',mais(5));setF('plantes','desc');tap('[data-a=plapply]');tap('[data-a=plapply]');ok('ou viram descanso se a pessoa pedir',!!days()[mais(2)].r&&!!days()[mais(5)].mu);
-setF('plini','2020-01-01');ok('data passada vira hoje',q('[data-f=plini]').value===hj);
-T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;T.render();
-tap('[data-a=plweek][data-v="1"]');tap('.pld [data-a=plsel]');tap('[data-a=plmu][data-v=pei]');
-ok('montar à mão não troca a tela de lugar',nd()===1&&!!q('.pld.open')&&!!q('.focus [data-a=plapply]'));
-tap('[data-a=plrep]');ok('repetir a semana copia para as próximas',nd()===5);
-T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;location.hash='#treino';T.render();
+var hj=T.x("dkey(new Date())"),mais=function(n){return T.x("dkey(addDays(new Date(),"+n+"))");},setF=function(f,v){var e=q('[data-f='+f+']');if(!e)throw new Error('sem campo '+f);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));T.render();};
+var eff=function(k){return T.x("plEff('"+k+"')");},passo=function(){return q('#wzq').textContent;};
+var zera=function(){T.S.days={};T.S.profile.tp={st:'nat',days:{}};T.ui.pl=null;T.ui.sec={};T.ui.wz=null;T.ui.calv='sem';T.ui.cur=hj;T.ui.xo={};T.S.profile.prog=null;T.S.profile.plan='gen';T.render();};
+var todos=function(){[0,1,2,3,4,5,6].forEach(function(d){if(q('[data-a=wzwd][data-v="'+d+'"]').getAttribute('aria-pressed')!=='true')tap('[data-a=wzwd][data-v="'+d+'"]');});};
+location.hash='#planejar';T.render();zera();
+ok('endereço antigo #planejar abre o Treino',T.x('route()')==='treino');
+ok('calendário da semana fica à vista no Treino',V.querySelectorAll('.trc [data-a=tcgo]').length===7);
+tap('[data-a=plgo]');ok('planejar abre no próprio Treino',T.x('route()')==='treino'&&!!q('.wz')&&!q('.xcard'));
+ok('primeira pergunta: dia, semana ou mês',['dia','sem1','mes1'].every(function(v){return q('[data-a=wzesc][data-v='+v+']');}));
+/* um dia */
+tap('[data-a=wzesc][data-v=dia]');tap('[data-a=wzini][data-v="'+mais(1)+'"]');ok('um dia pergunta o que treinar',/treinar amanhã/.test(passo()));
+tap('[data-a=wzday][data-v="0"]');
+ok('um toque monta o dia escolhido',nd()===1&&T.ui.cur===mais(1)&&V.querySelectorAll('.xcard').length>0&&!q('.wz'));
+ok('o calendário mostra o treino do dia',q('[data-a=tcgo][data-d="'+mais(1)+'"] small').textContent==='Pei+Trí');
+/* mudar o dia reflete no calendário */
+q('[data-a=mutog][data-v=tri]').click();ok('mudar o treino do dia muda o calendário',q('[data-a=tcgo][data-d="'+mais(1)+'"] small').textContent==='Pei');
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=dia]');setF('wzini',mais(1));tap('[data-a=wzini][data-v="'+mais(1)+'"]');tap('[data-a=wzmu][data-v=cos]');tap('[data-a=wzday][data-v=mu]');
+ok('planejar vale mesmo em dia já mexido à mão',eff(mais(1)).mu.join()==='cos'&&!!q('.xcard'));
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=dia]');tap('[data-a=wzini][data-v="'+hj+'"]');tap('[data-a=wzday][data-v=sug]');ok('deixar o app escolher monta o treino',!!q('.xcard'));
+/* semana e mês */
+zera();tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=sem1]');tap('[data-a=wzini][data-v="'+mais(1)+'"]');todos();tap('[data-a=wznext]');
+ok('divisões em português, uma recomendada',/Superior e inferior/.test(q('.wz').textContent)&&V.querySelectorAll('.wzo .plrec').length===1&&V.querySelectorAll('[data-a=wzsp]').length===7);
+tap('[data-a=wzsp][data-v=abcd]');ok('conferência mostra a semana antes de gravar',V.querySelectorAll('.plprev li').length===7&&nd()===0);
+var L=[].map.call(V.querySelectorAll('.plprev li span'),function(x){return x.textContent;});
+tap('[data-a=wzok]');ok('semana criada igual à conferência',L.every(function(t,i){return T.x("plText(plEff('"+mais(i+1)+"'))")===t;}));
+ok('hoje vira descanso se começa amanhã',eff(hj).r===1&&nd()===8);
+ok('abre no primeiro treino',T.ui.cur===mais(1)&&!!q('.xcard')&&!q('.wz'));
+var antes=JSON.stringify(days());
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=mes1]');setF('wzini',mais(3));tap('[data-a=wznext]');tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');
+ok('avisa quantos dias serão trocados, sem trocar ainda',/serão trocados/.test(q('.wz [role=alert]').textContent)&&JSON.stringify(days())===antes);
+tap('[data-a=wzto][data-v=dias]');tap('[data-a=wznext]');ok('mudar uma resposta volta para a conferência',!!q('[data-a=wzok]'));
+tap('[data-a=wzback]');tap('[data-a=wzback]');ok('voltar anda uma pergunta',/dias você treina/.test(passo()));tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');
+tap('[data-a=wzok]');ok('mês começa no dia escolhido e mantém o que vinha antes',eff(mais(1)).mu.join()==='pei,tri'&&eff(mais(3)).mu.length>=4&&nd()>=30);
+/* dia com séries registradas não muda */
+zera();T.S.days[mais(2)]={sid:'UA',rest:false,ws:{UA:{sets:{x:[{ok:1}]}}}};
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=sem2]');tap('[data-a=wzini][data-v="'+hj+'"]');todos();tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=man]');
+var o1=T.ui.wz.mo;tap('[data-a=wzmd][data-v=pei]');tap('[data-a=wznext]');tap('[data-a=wzok]');
+ok('dia já treinado não muda',T.S.days[mais(2)].sid==='UA');
+ok('montar do meu jeito: só o dia marcado tem treino',Object.keys(days()).every(function(k){return (T.x("pkey('"+k+"').getDay()")===o1)===!days()[k].r;}));
+/* mês, repetir, limpar */
+tap('[data-a=tcview][data-v=mes]');ok('mês abre no mesmo lugar',V.querySelectorAll('.trc [data-a=tcgo]').length>=28&&!!q('[data-a=tcmonth]'));
+tap('[data-a=tcgo][data-d="'+hj.slice(0,8)+'01"]');ok('tocar num dia do mês abre esse dia',T.ui.cur===hj.slice(0,8)+'01'&&V.querySelectorAll('.trc [data-a=tcgo]').length===7);
+zera();T.S.days[hj]={rest:false,sid:T.x("muId('"+hj+"')"),av:{n:'x',mu:['pei'],ex:[],v:0}};T.render();tap('[data-a=plrep]');
+ok('repetir a semana copia também o que foi mudado à mão',eff(mais(7)).mu.join()==='pei'&&eff(mais(28)).mu.join()==='pei');
+tap('[data-a=plrep]');ok('repetir por cima pede confirmação',!!q('[role=alert]'));
+tap('[data-a=plclrall]');ok('limpar pede confirmação',nd()>=4);tap('[data-a=plclrall]');ok('limpar confirmado apaga',nd()===0&&!eff(mais(7)));
+ok('recuperação e análise continuam lá',['plst','pgopen'].every(function(a){return q('[data-a='+a+']');})&&['plan','plrepx','como','plexp'].every(function(v){return q('summary[data-v='+v+']');}));
+/* meu programa no calendário */
+T.S.profile.prog=T.x("cleanProg(genProg(suggestSplit(S.profile),'equil',0,S.profile))");T.render();
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=sem1]');tap('[data-a=wzini][data-v="'+hj+'"]');todos();tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=prog]');tap('[data-a=wzok]');
+ok('meu programa entra com os exercícios da pessoa',T.S.days[hj].sid===T.S.profile.prog.sess[0].id&&V.querySelectorAll('.xcard').length===T.S.profile.prog.sess[0].ex.length);
+/* plantão */
+zera();T.S.profile.routine.mode='ciclo';T.S.profile.routine.cycle={len:2,work:1};T.S.profile.anchor=hj;
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=sem1]');tap('[data-a=wzini][data-v="'+hj+'"]');todos();q('[data-f=wzfolga]').click();T.render();tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');tap('[data-a=wzok]');
+ok('dá para não treinar em dia de plantão',eff(hj).r===1&&!eff(mais(1)).r&&eff(mais(2)).r===1);
+zera();T.S.profile.routine.mode='semana';
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
@@ -174,8 +202,8 @@ document.getElementById('fe-a').value='2027-05-03';document.getElementById('fe-b
 document.querySelector('[data-a=feriasclr]').click();
 ok('voltar à rotina restaura o ciclo',T.typeOf('2027-05-03')==='plantao'||T.typeOf('2027-05-04')==='plantao');
 /* calendário do Treino */
-location.hash='#treino';T.ui.tcm='2027-03';T.render();
-ok('calendário aparece no Treino',document.body.innerHTML.indexOf('Calendário de treino')>-1);
+location.hash='#treino';T.ui.calv='mes';T.ui.tcm='2027-03';T.render();
+ok('calendário aparece no Treino',!!document.querySelector('.trc .cal'));
 ok('31 células no mês de março',document.querySelectorAll('[data-a=tcgo]').length===31);
 ok('pontos de plantão no mês',document.querySelectorAll('.cd .pt').length>=5);
 document.querySelector('[data-a=tcgo][data-d="2027-03-05"]').click();
