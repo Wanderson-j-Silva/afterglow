@@ -1,5 +1,5 @@
-/* Funciona offline: tenta a rede primeiro e, sem internet, usa a última cópia guardada. */
-var C = 'ciclo-v1';
+/* Funciona offline: tenta a rede primeiro (sem usar o cache do navegador) e, sem internet, usa a última cópia guardada. */
+var C = 'ciclo-v2';
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function (c) {
@@ -13,7 +13,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(function (r) {
+  e.respondWith(fetch(e.request, { cache: 'no-store' }).then(function (r) {
     var cp = r.clone();
     caches.open(C).then(function (c) { c.put(e.request, cp); });
     return r;

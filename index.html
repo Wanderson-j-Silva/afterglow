@@ -437,6 +437,7 @@ details.txadd summary{font:650 14px var(--fh);color:var(--cyan);padding:8px 0}
 .cd span{font:600 13px var(--fd)}.cd small{font-size:9.5px;line-height:1.15;color:var(--dim);text-align:center;word-break:break-word}
 .cd.tr{border-color:rgba(255,63,164,.5);background:rgba(255,63,164,.1)}.cd.tr small{color:#ff9bd0}
 .cd.rs small{color:var(--dim)}.cd.pa{opacity:.55}
+.cd{position:relative}.cd .pt{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--cyan)}.cd.dn{border-color:var(--cyan)}.cd.dn span{color:var(--cyan)}.tlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--dim);align-items:center}.tlg .pt{width:7px;height:7px;border-radius:50%;background:var(--cyan)}
 .cd.td span{color:var(--cyan)}.cd.sel{outline:2px solid var(--sig);outline-offset:1px}
 .cd.ph-def{background:rgba(255,138,61,.16);border-color:rgba(255,138,61,.45)}.cd.ph-man{background:rgba(45,226,230,.1);border-color:rgba(45,226,230,.35)}.cd.ph-sup{background:rgba(255,63,164,.14);border-color:rgba(255,63,164,.45)}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin:0 2px 0 8px}.lg.ph-def{background:#ff8a3d}.lg.ph-man{background:#2de2e6}.lg.ph-sup{background:#ff3fa4}
@@ -655,6 +656,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
+var APPV='2026.12.27-d';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -2835,6 +2837,7 @@ function viewTreino(){
   }else{
     h+='<section class="card"><div class="eyebrow">Treino livre</div><h2>Registre o que você fizer</h2><p class="sub" style="max-width:62ch">'+(S.profile.plan==='livre'?'Você escolheu treinar sem plano pronto. ':'')+'Use Atividades livres, logo abaixo, para anotar musculação, corrida, bicicleta ou qualquer atividade. Se quiser um treino pronto, toque em uma das sessões acima. Ou monte o seu, exercício por exercício:</p>'+(tm?'<p class="note" role="status" style="color:var(--cyan);margin:8px 0 0">'+esc(tm)+'</p>':'')+txAddHTML(null)+'</section>';
   }
+  h+='<section class="card"><div class="eyebrow">Calendário de treino</div>'+trCalHTML()+'</section>';
   h+='<section class="card"><div class="eyebrow">Atividades livres</div><h2>Registrar atividade</h2><div class="fields"><label class="fld"><span>Tipo</span><select id="at-t">'+ACT.map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>';}).join('')+'</select></label><label class="fld"><span>Minutos</span><input id="at-m" type="number" step="1" inputmode="numeric"></label><label class="fld"><span>Distância (km, opcional)</span><input id="at-k" type="number" step="0.01" inputmode="decimal"></label><label class="fld"><span>kcal (opcional)</span><input id="at-c" type="number" step="10" inputmode="numeric"></label><div style="display:flex;align-items:end"><button class="btn" data-a="actadd">Registrar</button></div></div>'+(msg?'<p class="note warn" role="status">'+esc(msg)+'</p>':'');
   var acts=d.act||[];
   if(acts.length){h+='<div class="tablewrap" style="margin-top:12px"><table><tbody>'+acts.map(function(a,i){return '<tr><td>'+esc(ACTM[a.t]?ACTM[a.t].n:a.t)+'</td><td class="m">'+nf(a.min)+' min'+(a.km?' · '+nf(a.km,2)+' km':'')+'</td><td class="m">'+nf(actKcal(a,P.w))+' kcal</td><td><button class="x" data-a="actdel" data-i="'+i+'" aria-label="Remover atividade">×</button></td></tr>';}).join('')+'</tbody></table></div>';}
@@ -3112,6 +3115,7 @@ function viewAjustes(){
     +'<details class="more"'+(ui.plimMsg?' open':'')+'><summary>Importar plano (treino, dieta e suplementos)</summary><p class="note" style="margin:8px 0">Cole um plano pronto, por exemplo montado com o Claude. Isso soma ao que você já tem: seus registros de dias, peso e alimentos não são apagados.</p><input type="file" id="pli-f" accept=".json,application/json,text/plain" aria-label="Escolher arquivo do plano" style="margin-bottom:8px"><textarea id="pli-t" placeholder="Cole aqui o plano (JSON)" aria-label="Plano em JSON"></textarea><button class="ghost" style="margin-top:8px" data-a="plimport">Aplicar plano</button>'+(ui.plimMsg?'<p class="note warn" role="status">'+esc(ui.plimMsg)+'</p>':'')+'</details>'
     +'<details class="more"'+(ui.impMsg?' open':'')+'><summary>Importar uma cópia</summary><input type="file" id="imp-f" accept=".json,application/json" aria-label="Escolher arquivo da cópia" style="margin-bottom:8px"><textarea id="imp-t" placeholder="Cole aqui o JSON exportado" aria-label="JSON exportado"></textarea><button class="ghost" style="margin-top:8px" data-a="import">Importar e substituir</button>'+(ui.impMsg?'<p class="note warn" role="status">'+esc(ui.impMsg)+'</p>':'')+'</details>'
     +'<div style="margin-top:14px">'+(ui.confirmDel?'<p class="note warn" role="alert">Isto apaga perfil, refeições, treinos, alimentos e marcas, '+(CLOUD?'neste aparelho e na sua conta':'neste aparelho')+'. Não dá para desfazer.</p><div class="chips"><button class="ghost danger" data-a="delconfirm">Apagar tudo</button><button class="ghost" data-a="delcancel">Cancelar</button></div>':'<button class="ghost danger" data-a="delall">Apagar todos os dados…</button>')+'</div></section>';
+  h+='<p class="note" style="text-align:center">Afterglow · versão '+APPV+'</p>';
   ui.impMsg='';ui.plimMsg='';
   return h;
 }
@@ -3379,6 +3383,22 @@ function planChange(t){
   if(f==='plrep'){pl.rep=clamp(parseInt(t.value,10)||4,1,52);render();return;}
   if(f.indexOf('pd')===0){pdChange(t);return;}
   if(f.indexOf('sx')===0){sxChange(t);return;}
+}
+function trCalHTML(){
+  var P=S.profile,tp=tpOf(),m=ui.tcm||(ui.tcm=dkey(new Date()).slice(0,7)),p=m.split('-'),y=+p[0],mo=+p[1]-1,first=new Date(y,mo,1),last=new Date(y,mo+1,0).getDate(),today=dkey(new Date());
+  var h='<div class="calh"><button type="button" class="ghost sm" data-a="tcmonth" data-v="-1" aria-label="Mês anterior">‹</button><b>'+esc(plMonthName(first))+'</b><button type="button" class="ghost sm" data-a="tcmonth" data-v="1" aria-label="Próximo mês">›</button></div><div class="cal">';
+  PL_DOW.forEach(function(x){h+='<div class="cdw">'+x.charAt(0)+'</div>';});
+  for(var i=0;i<first.getDay();i++)h+='<div></div>';
+  var nt=0,nd=0,nr=0,np=0;
+  for(var d=1;d<=last;d++){
+    var k=y+'-'+pad(mo+1)+'-'+pad(d),e=tp.days[k],done=workedOut(k),pt=typeOf(k)==='plantao',lab=e?(e.r?(/orrida|ativo/i.test(e.n||'')?'Corrida':(/fim de semana/i.test(e.n||'')?'Sem treino':'Desc.')):((e.n&&e.n.length<=8)?e.n:plLabel(e))):(done?'Feito':'');
+    if(e&&!e.r)nt++;else if(e)nr++;if(done)nd++;if(pt)np++;
+    var cls='cd'+(k===today?' td':'')+(k===ui.cur?' sel':'')+(e?(e.r?' rs':' tr'):'')+(done?' dn':'')+(k<today&&!done?' pa':'');
+    h+='<button type="button" class="'+cls+'" data-a="tcgo" data-d="'+k+'" aria-label="'+d+' '+esc(fmtD(k))+(pt?', '+esc(P.routine.names.plantao||'plantão'):'')+(e?': '+esc(plLabel(e)):'')+(done?', treino feito':'')+'">'+(pt?'<i class="pt"></i>':'')+'<span>'+d+(done?' ✓':'')+'</span><small>'+esc(lab)+'</small></button>';
+  }
+  h+='</div><div class="tlg" style="margin-top:10px"><span><i class="pt" style="position:static;display:inline-block"></i> '+esc(P.routine.names.plantao||'Plantão')+'</span><span style="color:#ff9bd0">■ treino planejado</span><span>■ descanso</span><span style="color:var(--cyan)">✓ feito</span></div>';
+  h+='<p class="note" style="margin:8px 0 0">'+nt+' treino'+(nt===1?'':'s')+' planejado'+(nt===1?'':'s')+', '+nd+' feito'+(nd===1?'':'s')+', '+nr+' dia'+(nr===1?'':'s')+' de descanso, '+np+' dia'+(np===1?'':'s')+' de '+esc((P.routine.names.plantao||'plantão').toLowerCase())+' neste mês. Toque num dia para abri-lo.</p>';
+  return h;
 }
 function plCalHTML(){
   var pl=plS(),tp=tpOf(),p=pl.m.split('-'),y=+p[0],mo=+p[1]-1,first=new Date(y,mo,1),last=new Date(y,mo+1,0).getDate(),today=dkey(new Date());
@@ -3703,6 +3723,7 @@ function wipeAll(){
 function doImport(){
   var txt=($('#imp-t')||{value:''}).value.trim(),o;
   try{o=JSON.parse(txt);}catch(e){ui.impMsg='O texto não é um JSON válido.';render();return;}
+  if(o&&o.app==='afterglow-plano'){doImportPlan(txt,'impMsg');return;}
   if(!o||typeof o!=='object'||!o.profile||!o.days){ui.impMsg='O arquivo não tem perfil e dias.';render();return;}
   if(o.schema&&o.schema>SV){ui.impMsg='Esta cópia vem de uma versão mais nova do app (esquema '+o.schema+'). Atualize o app antes de importar.';render();return;}
   var now=Date.now();
@@ -3712,9 +3733,10 @@ function doImport(){
   persist();ui.impMsg='Importado: '+Object.keys(S.days).length+' dias.';render();
 }
 /* ---------- importar plano (soma ao que já existe; não apaga dias, peso nem alimentos) ---------- */
-function doImportPlan(){
-  var txt=($('#pli-t')||{value:''}).value.trim(),o,P=S.profile,out=[];
-  function fail(m){ui.plimMsg=m;render();}
+function doImportPlan(txtArg,mk){
+  mk=mk||'plimMsg';
+  var txt=(txtArg!=null?String(txtArg):($('#pli-t')||{value:''}).value).trim(),o,P=S.profile,out=[];
+  function fail(m){ui[mk]=m;render();}
   txt=txt.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
   try{o=JSON.parse(txt);}catch(e){return fail('O texto não é um JSON válido. Copie o plano inteiro, do primeiro { ao último }.');}
   if(!o||o.app!=='afterglow-plano')return fail('Este arquivo não é um plano do Afterglow.');
@@ -3799,7 +3821,7 @@ function doImportPlan(){
   }
   if(!out.length)return fail('O plano não trouxe nada que eu consiga aplicar.');
   saveProfile();
-  ui.plimMsg='Aplicado: '+out.join('; ')+'. Veja em Treino, Dieta e Evolução.';
+  ui[mk]='Aplicado: '+out.join('; ')+'. Veja em Treino, Dieta e Evolução.';
   render();
 }
 function doExport(){
@@ -3946,6 +3968,8 @@ function act(a,b){
   if(a==='photodel'){S.profile.photo='';ui.phMsg='';saveProfile();render();return;}
   if(a==='import'){doImport();return;}
   if(a==='plimport'){doImportPlan();return;}
+  if(a==='tcmonth'){var tq=(ui.tcm||dkey(new Date()).slice(0,7)).split('-'),tdt=new Date(+tq[0],+tq[1]-1+(+b.dataset.v),1);ui.tcm=tdt.getFullYear()+'-'+pad(tdt.getMonth()+1);render();return;}
+  if(a==='tcgo'){ui.cur=b.dataset.d;render();window.scrollTo(0,0);return;}
   if(a==='feriasset'||a==='feriasclr'){
     var fa=($('#fe-a')||{value:''}).value,fb=($('#fe-b')||{value:''}).value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(fa)||!/^\d{4}-\d{2}-\d{2}$/.test(fb)||fb<fa){ui.feMsg='Escolha as datas de início e de fim.';render();return;}
@@ -4071,6 +4095,6 @@ window.addEventListener('hashchange',render);
 load();render();initCloud();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var hadSW=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!rl){rl=1;location.reload();}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
