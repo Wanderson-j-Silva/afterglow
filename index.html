@@ -2789,7 +2789,7 @@ function paceHTML(c){
 function viewTreino(){
   var k=ui.cur,t=typeOf(k),d=S.days[k]||{},sug=suggested(t),sid=sidOf(k),ss=sid?sessOf(sid):null,rest=isRest(k),B=dayBurn(k),P=S.profile,msg=ui.msg;ui.msg='';
   var h=dateBar();
-  if(rest)h+='<div class="card"><div class="eyebrow">Descanso</div><p>Hoje está marcado como descanso. Se for treinar, escolha a sessão abaixo.</p><div class="chips" style="margin-top:12px"><button class="ghost" data-a="rest" data-v="0">Treinar mesmo assim</button></div></div>';
+  if(rest)h+='<div class="card"><div class="eyebrow">Descanso</div><p>Hoje está marcado como descanso. Se for treinar, escolha a sessão abaixo.</p>'+(((S.profile.tp&&S.profile.tp.days&&S.profile.tp.days[ui.cur])||{}).n?'<p class="sub" style="margin-top:8px"><b>Plano do dia:</b> '+esc(S.profile.tp.days[ui.cur].n)+'</p>':'')+'<div class="chips" style="margin-top:12px"><button class="ghost" data-a="rest" data-v="0">Treinar mesmo assim</button></div></div>';
   var inMu=!!(sid&&muKey(sid)&&ss&&ss.mu),mAv=inMu?muAvOf(k):null;
   h+='<section class="card"><div class="eyebrow">Treino de hoje</div>'+muPickerHTML(mAv)+'<label class="fld" style="margin-top:16px"><span>Ou escolha um treino pronto</span><select data-f="sesssel" aria-label="Escolher um treino pronto"><option value=""'+(!sid?' selected':'')+'>Livre (sem treino pronto)</option>'+sessChips().map(function(id){var o=sessOf(id);if(!o)return '';return '<option value="'+id+'"'+(id===sid?' selected':'')+'>'+(id===sug?'✱ ':'')+esc(o.n)+(id===sug?' (sugerido)':'')+'</option>';}).join('')+(inMu?'<option value="__mu" selected>Por músculos: '+esc(mAv.n)+'</option>':'')+'</select></label></section>';
   h+='<button class="ghost wide" data-a="plgo" style="margin-bottom:14px"><span>✱ Planejar treino: dia, semana, mês e programa</span><span aria-hidden="true">›</span></button>';
@@ -3107,9 +3107,10 @@ function viewAjustes(){
   h+='<section class="card"><div class="eyebrow">Módulos e cuidados</div><label class="chk"><input type="checkbox" data-f="mod" data-k="taf"'+(P.mods.taf?' checked':'')+'> Provas físicas de concurso (TAF da PM-PE e da PC-PE): marcas, metas de ritmo e conquistas</label><label class="chk"><input type="checkbox" data-f="care"'+(P.care?' checked':'')+'> Tenho condição de saúde ou lesão que pode limitar dieta ou treino</label>'+(P.care?'<p class="note warn">Converse com seu médico antes de seguir déficit calórico ou treino intenso. O site mantém o déficit em até 300 kcal por dia nas metas sugeridas.</p>':'')+'</section>';
   h+=howCalcHTML();
   h+='<section class="card"><div class="eyebrow">Seus dados</div><p class="sub" style="margin:0 0 12px">'+(CLOUD?'Tudo fica salvo na sua conta e neste aparelho.':'Tudo fica salvo só neste aparelho. Baixe uma cópia de vez em quando: se você limpar os dados do navegador, o que não estiver em cópia se perde.')+'</p><div class="chips"><button class="ghost" data-a="export">Baixar cópia (JSON)</button></div><p class="note" id="exp-m"></p>'
+    +'<details class="more"'+(ui.plimMsg?' open':'')+'><summary>Importar plano (treino, dieta e suplementos)</summary><p class="note" style="margin:8px 0">Cole um plano pronto, por exemplo montado com o Claude. Isso soma ao que você já tem: seus registros de dias, peso e alimentos não são apagados.</p><input type="file" id="pli-f" accept=".json,application/json,text/plain" aria-label="Escolher arquivo do plano" style="margin-bottom:8px"><textarea id="pli-t" placeholder="Cole aqui o plano (JSON)" aria-label="Plano em JSON"></textarea><button class="ghost" style="margin-top:8px" data-a="plimport">Aplicar plano</button>'+(ui.plimMsg?'<p class="note warn" role="status">'+esc(ui.plimMsg)+'</p>':'')+'</details>'
     +'<details class="more"'+(ui.impMsg?' open':'')+'><summary>Importar uma cópia</summary><input type="file" id="imp-f" accept=".json,application/json" aria-label="Escolher arquivo da cópia" style="margin-bottom:8px"><textarea id="imp-t" placeholder="Cole aqui o JSON exportado" aria-label="JSON exportado"></textarea><button class="ghost" style="margin-top:8px" data-a="import">Importar e substituir</button>'+(ui.impMsg?'<p class="note warn" role="status">'+esc(ui.impMsg)+'</p>':'')+'</details>'
     +'<div style="margin-top:14px">'+(ui.confirmDel?'<p class="note warn" role="alert">Isto apaga perfil, refeições, treinos, alimentos e marcas, '+(CLOUD?'neste aparelho e na sua conta':'neste aparelho')+'. Não dá para desfazer.</p><div class="chips"><button class="ghost danger" data-a="delconfirm">Apagar tudo</button><button class="ghost" data-a="delcancel">Cancelar</button></div>':'<button class="ghost danger" data-a="delall">Apagar todos os dados…</button>')+'</div></section>';
-  ui.impMsg='';
+  ui.impMsg='';ui.plimMsg='';
   return h;
 }
 
@@ -3708,6 +3709,80 @@ function doImport(){
   Object.keys(S.days).forEach(function(k){S.days[k].u=now;dirty.add('d-'+k);});
   persist();ui.impMsg='Importado: '+Object.keys(S.days).length+' dias.';render();
 }
+/* ---------- importar plano (soma ao que já existe; não apaga dias, peso nem alimentos) ---------- */
+function doImportPlan(){
+  var txt=($('#pli-t')||{value:''}).value.trim(),o,P=S.profile,out=[];
+  function fail(m){ui.plimMsg=m;render();}
+  txt=txt.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  try{o=JSON.parse(txt);}catch(e){return fail('O texto não é um JSON válido. Copie o plano inteiro, do primeiro { ao último }.');}
+  if(!o||o.app!=='afterglow-plano')return fail('Este arquivo não é um plano do Afterglow.');
+  if(o.v&&o.v>1)return fail('Este plano é de uma versão mais nova. Atualize o app.');
+  var today=dkey(new Date());
+  function dayOf(x,def){
+    if(x==null||x==='hoje')return def;
+    if(typeof x==='number')return dkey(addDays(pkey(today),Math.round(x)));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(String(x)))return String(x);
+    return def;
+  }
+  /* perfil: só campos conhecidos, com limites */
+  var pf=o.perfil||{},N={w:[30,300],w0:[30,300],goal:[30,300],def:[0,1200],prmin:[40,400],prot:[0.8,3.5],fat:[0.3,1.5],water:[1000,6000],sessMin:[20,180],age:[14,90],h:[120,220],bf:[3,60],af:[1.2,2.2]},ch=[];
+  Object.keys(N).forEach(function(k){if(pf[k]==null)return;var v=num(pf[k]);if(v!=null&&v>=N[k][0]&&v<=N[k][1]){P[k]=v;ch.push(k);}});
+  if(pf.obj&&OBJ[pf.obj]){P.obj=pf.obj;ch.push('obj');}
+  if(pf.level&&LVN.indexOf(pf.level)>-1){P.level=pf.level;ch.push('level');}
+  if(pf.equip&&['gym','home','body'].indexOf(pf.equip)>-1){P.equip=pf.equip;ch.push('equip');}
+  if(pf.af!=null&&P.afv!==2)P.afv=2;
+  if(pf.mods&&typeof pf.mods.taf==='boolean')P.mods.taf=pf.mods.taf;
+  if(ch.length)out.push('metas e perfil ('+ch.length+' campos)');
+  /* treino: ciclo repetido a partir de uma data */
+  var tr=o.treino;
+  if(tr&&Array.isArray(tr.ciclo)&&tr.ciclo.length>=1&&tr.ciclo.length<=14){
+    var ok={};MUS.forEach(function(m){ok[m[0]]=1;});
+    var cic=tr.ciclo.map(function(e){
+      if(e&&e.r)return {r:1,n:String(e.n||'').slice(0,120)};
+      var mu=(Array.isArray(e)?e:(e&&e.mu)||[]).filter(function(m){return ok[m];});
+      return mu.length?{mu:mu.slice(0,8),n:String((e&&e.n)||'').slice(0,120)}:{r:1,n:''};
+    });
+    var tp=tpOf();if(tr.st==='nat'||tr.st==='enh')tp.st=tr.st;
+    var a0=dayOf(tr.inicio,today),weeks=clamp(Math.round(num(tr.semanas)||4),1,52),total=weeks*7,idx=0,done=0,sk=0;
+    var pular={};(Array.isArray(tr.descansos)?tr.descansos:[]).forEach(function(x){var kx=dayOf(x,null);if(kx)pular[kx]=1;});
+    for(var i=0;i<total;i++){
+      var k=dkey(addDays(pkey(a0),i)),d=S.days[k];
+      if(d&&d.ws&&Object.keys(d.ws).length){sk++;idx++;continue;}
+      if(pular[k]){plSet(k,{r:1,n:'Descanso (plantão)'});done++;continue;}
+      var e=cic[idx%cic.length];idx++;
+      var ent=e.r?{r:1}:{mu:e.mu.slice()};if(e.n)ent.n=e.n;
+      plSet(k,ent);done++;
+    }
+    out.push('treino planejado: '+done+' dias a partir de '+a0.split('-').reverse().join('/')+(sk?' ('+sk+' já treinado(s) mantido(s))':''));
+  }
+  /* dieta: fases por data */
+  if(Array.isArray(o.dieta)){
+    var nd=0;
+    o.dieta.slice(0,12).forEach(function(f){
+      var a=dayOf(f.de,today),b=dayOf(f.ate,null),kind={def:'def',man:'man',sup:'sup'}[f.tipo];
+      if(!b||!kind||b<a)return;
+      var v=num(f.kcal);if(kind!=='man'&&!(v>=50&&v<=1500))return;
+      pdAdd(a,b,kind,kind==='man'?0:Math.round(v));nd++;
+    });
+    if(nd)out.push('dieta: '+nd+' fase'+(nd>1?'s':''));
+  }
+  /* suplementos */
+  if(Array.isArray(o.suplementos)){
+    var l=supOf(),ns=0;
+    if(o.substituirSuplementos)l.length=0;
+    o.suplementos.slice(0,20).forEach(function(x){
+      var cat=SPC[x.c],nm=String(x.n||(cat&&cat.n)||'').trim().slice(0,40),dose=num(x.d),un=SP_UN.indexOf(x.u)>-1?x.u:(cat?cat.u:'g'),tm=SP_WHEN.indexOf(x.t)>-1?x.t:'Qualquer hora';
+      if(!nm||!(dose>0))return;
+      if(x.c&&l.some(function(y){return y.c===x.c;}))return;
+      l.push({id:cat?x.c+'_'+l.length:'u'+Date.now()+ns,c:cat?x.c:'',n:nm,d:dose,u:un,t:tm});ns++;
+    });
+    if(ns)out.push('suplementos: '+ns);
+  }
+  if(!out.length)return fail('O plano não trouxe nada que eu consiga aplicar.');
+  saveProfile();
+  ui.plimMsg='Aplicado: '+out.join('; ')+'. Veja em Treino, Dieta e Evolução.';
+  render();
+}
 function doExport(){
   var txt=JSON.stringify({app:'ciclo',schema:SV,exportedAt:new Date().toISOString(),profile:S.profile,days:S.days,foods:S.foods},null,1),m=$('#exp-m');
   function showTxt(){m.innerHTML='<textarea readonly id="exp-t"></textarea>';$('#exp-t').value=txt;}
@@ -3851,6 +3926,7 @@ function act(a,b){
   if(a==='gosettings'){location.hash='#ajustes';return;}
   if(a==='photodel'){S.profile.photo='';ui.phMsg='';saveProfile();render();return;}
   if(a==='import'){doImport();return;}
+  if(a==='plimport'){doImportPlan();return;}
   if(a==='delall'){ui.confirmDel=true;render();return;}
   if(a==='delcancel'){ui.confirmDel=false;render();return;}
   if(a==='delconfirm'){wipeAll();return;}
@@ -3868,6 +3944,10 @@ document.addEventListener('change',function(e){
         S.profile.photo=cv.toDataURL('image/jpeg',0.82);ui.phMsg='';saveProfile();render();};
       im.src=String(fr.result);};
     fr.readAsDataURL(pf);return;
+  }
+  if(t&&t.id==='pli-f'){
+    var fp=t.files&&t.files[0];if(!fp)return;
+    var rp=new FileReader();rp.onload=function(){var ta=$('#pli-t');if(ta)ta.value=String(rp.result||'');};rp.readAsText(fp);return;
   }
   if(t&&t.id==='imp-f'){
     var fl=t.files&&t.files[0];if(!fl)return;
