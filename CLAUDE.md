@@ -12,7 +12,7 @@ App de dieta e treino em estilo de jogo. Interface em português do Brasil. Um a
 
 ## Estrutura do código (em `index.html`)
 
-- Estado: `S = {profile, days, foods}`. `normProfile` mescla campos novos, então campos extras do perfil persistem (`P.tp` plano de treino por data, `P.dp` fases da dieta, `P.sup` suplementos, `P.routine` rotina de plantão).
+- Estado: `S = {profile, days, foods}`. `normProfile` mescla campos novos, então campos extras do perfil persistem (`P.tp` plano de treino por data, `P.dp` fases da dieta, `P.sup` suplementos, `P.routine` rotina de plantão, `P.cu` cuidados: condições, regiões com dor e anotação).
 - Dia: `S.days['AAAA-MM-DD']` com `type` (plantão ou folga, se forçado), `rest`, `sid`, `av` (treino por músculos), `ws` (séries registradas), `m` (refeições), `s` (suplementos), `kg`, `w` (água).
 - Rotas por hash: `#sistema`, `#refeicoes` (aba "Dieta"), `#treino`, `#evolucao`, `#ajustes`, `#planodieta`, `#suplementos`.
 - Ações de clique via `data-a` tratadas em `act()`. Prefixos: `mu`, `tx`, `pl`, `pd`, `sx`, `tc` (calendário do Treino), `wz` (perguntas para montar o plano, dentro do Treino; estado em `ui.wz`), `pg` (meu programa).

@@ -151,6 +151,24 @@ zera();T.S.profile.routine.mode='ciclo';T.S.profile.routine.cycle={len:2,work:1}
 tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=sem1]');tap('[data-a=wzini][data-v="'+hj+'"]');todos();q('[data-f=wzfolga]').click();T.render();tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');tap('[data-a=wzok]');
 ok('dá para não treinar em dia de plantão',eff(hj).r===1&&!eff(mais(1)).r&&eff(mais(2)).r===1);
 zera();T.S.profile.routine.mode='semana';
+/* Sistema: resumo que leva às telas */
+T.S.profile.dp=[];location.hash='#sistema';T.render();
+ok('Sistema mostra missões, semana e plano',V.querySelectorAll('.mgo').length>=5&&V.querySelectorAll('.trc [data-a=tcgo]').length===7&&V.querySelectorAll('.prow').length>=4);
+T.S.days[hj]={};T.render();q('[data-a=stwater]').click();ok('somar água direto na missão',T.S.days[hj].w===250);
+T.S.profile.obj='perder';T.S.profile.def=500;T.S.profile.goal=T.S.profile.w-1;ok('previsão da meta segue o déficit',T.x('goalDays(S.profile.w)')===16);
+T.S.profile.dp=[{a:hj,b:mais(9),k:'man',v:0}];ok('previsão conta a pausa da dieta',T.x('goalDays(S.profile.w)')===26);
+/* Cuidados */
+ok('perfil antigo com a caixinha vira condição',T.x("normProfile({sv:SV,care:true}).cu.h.join()")==='out');
+ok('ids da tabela de regiões existem',T.x("Object.keys(CU_M).every(function(i){return EXD[i];})"));
+location.hash='#ajustes';T.render();q('[data-a=cua][data-v=ob]').click();
+ok('região com dor sai dos treinos montados',T.x("(function(){var a={mu:['pei','omb','tri'],ex:[],v:0};muBuild(a,S.profile);return a.ex.length>3&&a.ex.every(function(e){return !cuHit(e.id).length;});})()"));
+ok('só região com dor não limita a dieta',T.S.profile.care===false&&!q('[data-a=cucap]'));
+T.S.days[mais(1)]={sid:T.x("muId('"+mais(1)+"')"),rest:false,av:{n:'x',mu:['omb'],ex:[{id:'des',s:3,lo:6,hi:10,u:'rep',man:1}],v:0}};T.ui.cur=mais(1);location.hash='#treino';T.render();
+ok('exercício da pessoa fica, com aviso',!!q('.xcard [data-e=des]')&&/Exige ombro/.test(V.textContent));T.ui.cur=hj;
+location.hash='#ajustes';T.S.profile.dp=[{a:mais(-5),b:mais(9),k:'def',v:500}];T.render();q('[data-a=cuh][data-v=car]').click();q('[data-a=cucap]').click();
+ok('baixar o déficit vale de hoje em diante',T.S.profile.def===300&&T.S.profile.dp.length===2&&T.S.profile.dp[0].v===500&&T.S.profile.dp[0].b===mais(-1)&&T.S.profile.dp[1].v===300&&T.S.profile.dp[1].a===hj);
+q('[data-a=cuh][data-v=car]').click();q('[data-a=cua][data-v=ob]').click();ok('desmarcar limpa tudo',T.S.profile.care===false&&!T.S.profile.cu.a.length);T.S.profile.dp=[];
+location.hash='#treino';zera();
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
