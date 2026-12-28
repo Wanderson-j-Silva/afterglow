@@ -690,7 +690,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.28-b';
+var APPV='2026.12.28-c';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -4110,6 +4110,7 @@ function act(a,b){
   if(a.indexOf('mu')===0){muAct(a,b);return;}
   if(a.indexOf('tx')===0){txAct(a,b);return;}
   if(a.indexOf('wz')===0){wzAct(a,b);return;}
+  if(a==='plimport'){doImportPlan();return;}/* antes do prefixo 'pl', que é do plano de treino */
   if(a.indexOf('pl')===0){plAct(a,b);return;}
   if(a.indexOf('pd')===0){pdAct(a,b);return;}
   if(a.indexOf('sx')===0){sxAct(a,b);return;}
@@ -4218,7 +4219,6 @@ function act(a,b){
   if(a==='gosettings'){location.hash='#ajustes';return;}
   if(a==='photodel'){S.profile.photo='';ui.phMsg='';saveProfile();render();return;}
   if(a==='import'){doImport();return;}
-  if(a==='plimport'){doImportPlan();return;}
   if(a==='tcmonth'){var tq=(ui.tcm||dkey(new Date()).slice(0,7)).split('-'),tdt=new Date(+tq[0],+tq[1]-1+(+b.dataset.v),1);ui.tcm=tdt.getFullYear()+'-'+pad(tdt.getMonth()+1);render();return;}
   if(a==='tcgo'){ui.cur=b.dataset.d;ui.calv='sem';render();window.scrollTo(0,0);return;}
   if(a==='tcview'){ui.calv=b.dataset.v;ui.tcm=null;render();return;}

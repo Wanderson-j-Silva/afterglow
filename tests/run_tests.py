@@ -191,6 +191,10 @@ ok('suplemento entrou',P.sup&&P.sup.some(function(x){return x.c==='cre';}));
 var nSup=P.sup.length,nDp=P.dp.length;
 tx.value=%s;document.querySelector('[data-a=import]').click();
 ok('reimportar não duplica suplemento',T.S.profile.sup.length===nSup);
+/* botão Importar plano */
+T.S.profile.tp={st:'nat',days:{}};T.S.profile.goal=70;document.getElementById('pli-t').value=%s;document.querySelector('[data-a=plimport]').click();
+ok('botão Importar plano aplica o plano',Object.keys(T.S.profile.tp.days).length>20&&T.S.profile.goal===80);
+d=T.S.profile.tp.days;tx=document.getElementById('imp-t');
 /* JSON inválido */
 tx.value='{ isto não é json';document.querySelector('[data-a=import]').click();
 ok('JSON inválido gera aviso',!!T.ui.impMsg||document.body.innerText.indexOf('não')>-1);
@@ -208,7 +212,7 @@ ok('31 células no mês de março',document.querySelectorAll('[data-a=tcgo]').le
 ok('pontos de plantão no mês',document.querySelectorAll('.cd .pt').length>=5);
 document.querySelector('[data-a=tcgo][data-d="2027-03-05"]').click();
 ok('tocar no dia seleciona',T.ui.cur==='2027-03-05');
-""" % (json.dumps(plano), json.dumps(plano))
+""" % (json.dumps(plano), json.dumps(plano), json.dumps(plano))
     res = run_page(src, cenario) + run_page(src, CENARIO2)
     falhas = [n for n, c in res if not c]
     for n, c in res:
