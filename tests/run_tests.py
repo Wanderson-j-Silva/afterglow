@@ -111,7 +111,7 @@ ok('um toque monta o dia escolhido',nd()===1&&T.ui.cur===mais(1)&&V.querySelecto
 ok('o calendário mostra o treino do dia',q('[data-a=tcgo][data-d="'+mais(1)+'"] small').textContent==='Pei+Trí');
 /* mudar o dia reflete no calendário */
 q('[data-a=mutog][data-v=tri]').click();ok('mudar o treino do dia muda o calendário',q('[data-a=tcgo][data-d="'+mais(1)+'"] small').textContent==='Pei');
-tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=dia]');setF('wzini',mais(1));tap('[data-a=wzini][data-v="'+mais(1)+'"]');tap('[data-a=wzmu][data-v=cos]');tap('[data-a=wzday][data-v=mu]');
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=dia]');setF('wzini',mais(1));ok('data digitada igual a um atalho também tem botão para seguir',!!q('[data-a=wznext]'));tap('[data-a=wzini][data-v="'+mais(1)+'"]');tap('[data-a=wzmu][data-v=cos]');tap('[data-a=wzday][data-v=mu]');
 ok('planejar vale mesmo em dia já mexido à mão',eff(mais(1)).mu.join()==='cos'&&!!q('.xcard'));
 tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=dia]');tap('[data-a=wzini][data-v="'+hj+'"]');tap('[data-a=wzday][data-v=sug]');ok('deixar o app escolher monta o treino',!!q('.xcard'));
 /* semana e mês */
@@ -123,7 +123,7 @@ tap('[data-a=wzok]');ok('semana criada igual à conferência',L.every(function(t
 ok('hoje vira descanso se começa amanhã',eff(hj).r===1&&nd()===8);
 ok('abre no primeiro treino',T.ui.cur===mais(1)&&!!q('.xcard')&&!q('.wz'));
 var antes=JSON.stringify(days());
-tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=mes1]');setF('wzini',mais(3));tap('[data-a=wznext]');tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');
+tap('[data-a=plgo]');tap('[data-a=wzesc][data-v=mes1]');setF('wzini',mais(3));tap('[data-a=wznext]');todos();tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');
 ok('avisa quantos dias serão trocados, sem trocar ainda',/serão trocados/.test(q('.wz [role=alert]').textContent)&&JSON.stringify(days())===antes);
 tap('[data-a=wzto][data-v=dias]');tap('[data-a=wznext]');ok('mudar uma resposta volta para a conferência',!!q('[data-a=wzok]'));
 tap('[data-a=wzback]');tap('[data-a=wzback]');ok('voltar anda uma pergunta',/dias você treina/.test(passo()));tap('[data-a=wznext]');tap('[data-a=wzsp][data-v=ul]');
@@ -136,7 +136,7 @@ ok('dia já treinado não muda',T.S.days[mais(2)].sid==='UA');
 ok('montar do meu jeito: só o dia marcado tem treino',Object.keys(days()).every(function(k){return (T.x("pkey('"+k+"').getDay()")===o1)===!days()[k].r;}));
 /* mês, repetir, limpar */
 tap('[data-a=tcview][data-v=mes]');ok('mês abre no mesmo lugar',V.querySelectorAll('.trc [data-a=tcgo]').length>=28&&!!q('[data-a=tcmonth]'));
-tap('[data-a=tcgo][data-d="'+hj.slice(0,8)+'01"]');ok('tocar num dia do mês abre esse dia',T.ui.cur===hj.slice(0,8)+'01'&&V.querySelectorAll('.trc [data-a=tcgo]').length===7);
+var d01=T.ui.cur.slice(0,8)+'01';tap('[data-a=tcgo][data-d="'+d01+'"]');ok('tocar num dia do mês abre esse dia',T.ui.cur===d01&&V.querySelectorAll('.trc [data-a=tcgo]').length===7);
 zera();T.S.days[hj]={rest:false,sid:T.x("muId('"+hj+"')"),av:{n:'x',mu:['pei'],ex:[],v:0}};T.render();tap('[data-a=plrep]');
 ok('repetir a semana copia também o que foi mudado à mão',eff(mais(7)).mu.join()==='pei'&&eff(mais(28)).mu.join()==='pei');
 tap('[data-a=plrep]');ok('repetir por cima pede confirmação',!!q('[role=alert]'));

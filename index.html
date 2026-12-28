@@ -690,7 +690,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.28-a';
+var APPV='2026.12.28-b';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -3579,8 +3579,8 @@ function wzHTML(){
   }else if(W.st==='ini'){
     q=W.esc==='dia'?'Para qual dia?':'Quando você quer começar?';
     var seg=dkey(addDays(pkey(plMon(hoje)),7)),L=[['Hoje',hoje],['Amanhã',am]];if(seg!==am)L.push(['Próxima segunda',seg]);
-    var out=W.ini&&!L.some(function(x){return x[1]===W.ini;});
-    h+=L.map(function(x){return wzOpt('wzini',x[1],x[0],esc(wzDay(x[1])),W.ini===x[1]);}).join('');
+    var out=W.ini&&W.outra;/* data digitada: fica no campo e ganha o botão, mesmo se coincidir com um dos atalhos */
+    h+=L.map(function(x){return wzOpt('wzini',x[1],x[0],esc(wzDay(x[1])),!out&&W.ini===x[1]);}).join('');
     h+='<label class="fld" style="margin-top:14px"><span>Outra data</span><input type="date" data-f="wzini" min="'+hoje+'" max="'+dkey(addDays(new Date(),366))+'" value="'+(out?W.ini:'')+'"></label>'+(out?go('Usar '+esc(fmtD(W.ini))):'');
   }else if(W.st==='mu'){
     var k=wzIni(),sg=wzSug(k);q='O que você quer treinar '+wzWhen(k)+'?';
@@ -3644,7 +3644,7 @@ function wzAct(a,b){
   if(a==='wzto'){W.st=v;W.ret=true;wzShow();return;}
   if(a==='wznext'){wzNext();return;}
   if(a==='wzesc'){W.esc=v==='dia'?'dia':v.slice(0,3);W.n=+v.slice(3)||1;wzNext();return;}
-  if(a==='wzini'){W.ini=v;wzNext();return;}
+  if(a==='wzini'){W.ini=v;W.outra=false;wzNext();return;}
   if(a==='wzwd'){wzFlip(W.wd,+v);render();return;}
   if(a==='wzsp'){W.sp=v;if(v==='man'&&W.mo==null)W.mo=[1,2,3,4,5,6,0].filter(function(d){return W.wd.indexOf(d)>-1;})[0];wzNext();return;}
   if(a==='wzmo'){W.mo=W.mo===+v?null:+v;render();return;}
@@ -3665,7 +3665,7 @@ function wzAct(a,b){
 }
 function wzChange(t){
   var W=ui.wz,f=t.dataset.f;if(!W)return;
-  if(f==='wzini'){var l=dkey(addDays(new Date(),366)),h=dkey(new Date());W.ini=/^\d{4}-\d\d-\d\d$/.test(t.value)?(t.value>l?l:t.value<h?h:t.value):null;}
+  if(f==='wzini'){W.outra=true;var l=dkey(addDays(new Date(),366)),h=dkey(new Date());W.ini=/^\d{4}-\d\d-\d\d$/.test(t.value)?(t.value>l?l:t.value<h?h:t.value):null;}
   if(f==='wzfolga')W.folga=t.checked;
   if(f==='wzantes')W.antes=t.value==='desc'?'desc':'man';
   render();
