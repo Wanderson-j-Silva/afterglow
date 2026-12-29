@@ -189,6 +189,7 @@ textarea{width:100%;min-height:90px;font-family:var(--fm);font-size:12px}
 .mgob{display:grid;gap:6px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;padding-right:44px!important}.mgob .mt2{font:700 21px/1.25 var(--fh)}.mgob .sub{margin:0}.mgob .chev{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px}
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}.st3 div{display:grid;gap:2px}.st3 b{font:700 17px var(--fh)}.st3 span{font-size:12px;color:var(--dim)}
 #cuidados .lbl{margin-bottom:8px}
+.kgt{margin:10px 0 8px}.kgt b{color:var(--bone)}
 .cubox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px 14px;font-size:13px;line-height:1.5}.cubox p{margin:4px 0 0}.cubox ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 #s-peso,#s-agua,#ferias,#cuidados{scroll-margin-top:12px}
 .ms{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
@@ -699,7 +700,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2026.12.28-d';
+var APPV='2026.12.29-a';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -727,14 +728,14 @@ var CU_H=[
 ];
 var CU_A=[['ob','Ombro'],['co','Cotovelo'],['pu','Punho'],['lo','Lombar'],['qd','Quadril'],['jo','Joelho'],['to','Tornozelo'],['pe','Pescoço']];
 var CU_EX={
-  ob:'des dbar dmq dsm pike arn desel rhi frd frp merg mergp mgtri tmaq sup supd supib supis supsm cruc peck crinc pulh pulo flexa flexar flexd yr barra bsup bfix abdsu',
-  co:'tric trif tfpo tbw tmoc supf flexdi merg mergp mgtri tmaq rosc rsch rspi rinvs barra bsup bfix',
-  pu:'flex flexi flexd flexa flexar flexdi flexm pike merg mergp mgtri rinvs rodab agfr ros coi4',
-  lo:'agach agfr agsm agdb stiff stifu stipc stsm stel terra tcon bdia gmor rco rpen rcs rcav rsm rmoc sman lomb rrus abdcn abdsu abdi rodab hack',
-  qd:'agach agfr sumo bulg pass pcam afe afr afsm step agsl hack lph tcon abdsu abdi',
-  jo:'agach agfr agsm agpen hack sissy ext extu agsl agpar bulg pass pcam afe afr afsm step nord',
-  to:'pant pantm pantu pantd panb pants pantl agsl pass pcam step',
-  pe:'enc encb rhi des dbar dsm arn pike abdc abdb abdcn'
+  ob:'supdd rhib des dbar dmq dsm pike arn desel rhi frd frp merg mergp mgtri tmaq sup supd supib supis supsm cruc peck crinc pulh pulo flexa flexar flexd yr barra bsup bfix abdsu',
+  co:'tric tricd roscb rinvb trif tfpo tbw tmoc supf flexdi merg mergp mgtri tmaq rosc rsch rspi rinvs barra bsup bfix',
+  pu:'rinvb flex flexi flexd flexa flexar flexdi flexm pike merg mergp mgtri rinvs rodab agfr ros coi4',
+  lo:'stib rcod agach agfr agsm agdb stiff stifu stipc stsm stel terra tcon bdia gmor rco rpen rcs rcav rsm rmoc sman lomb rrus abdcn abdsu abdi rodab hack',
+  qd:'agach agfr sumo bulg bulgb pass passb pcam afe afr afsm step agsl hack lph tcon abdsu abdi',
+  jo:'agach agfr agsm agpen hack sissy ext extu agsl agpar bulg bulgb pass passb pcam afe afr afsm step nord',
+  to:'pant pantm pantu pantd panb pants pantl agsl pass passb pcam step',
+  pe:'enc encb rhi rhib des dbar dsm arn pike abdc abdb abdcn'
 };
 var CU_M={};Object.keys(CU_EX).forEach(function(a){CU_EX[a].split(' ').forEach(function(id){(CU_M[id]=CU_M[id]||[]).push(a);});});
 function normProfile(o){
@@ -1116,42 +1117,45 @@ var EQL={gym:'g',home:'h',body:'b'};
 /* eq: g academia, h em casa (halteres e elástico), b sem equipamento. lv: nível mínimo (0 a 2),
    mx: nível máximo, c: composto, bw: peso do corpo (progressão por repetições), u: 's' para segundos */
 var EXD={
-  sup:{n:'Supino reto (barra ou halteres)',eq:'g',c:1},
+  sup:{n:'Supino reto com barra',eq:'g',c:1},
   supc:{n:'Supino com halteres no chão',eq:'h',c:1},
   inc:{n:'Supino inclinado com halteres',eq:'g',c:1},
   flexi:{n:'Flexão com as mãos apoiadas (mesa ou sofá)',eq:'hb',mx:0,c:1,bw:1},
   flex:{n:'Flexão de braço',eq:'hb',c:1,bw:1},
   flexd:{n:'Flexão com os pés elevados',eq:'hb',lv:1,c:1,bw:1},
-  peck:{n:'Peck deck ou crucifixo',eq:'g'},
-  cruc:{n:'Crucifixo com halteres',eq:'h'},
+  peck:{n:'Peck deck (voador)',eq:'g'},
+  cruc:{n:'Crucifixo reto com halteres',eq:'gh',mg:1},
   des:{n:'Desenvolvimento com halteres',eq:'gh',c:1},
   pike:{n:'Flexão em V (pike)',eq:'hb',lv:1,c:1,bw:1},
-  lat:{n:'Elevação lateral',eq:'gh'},
+  lat:{n:'Elevação lateral com halteres',eq:'gh'},
   latb:{n:'Elevação lateral com garrafas ou elástico',eq:'b'},
   tri:{n:'Tríceps na polia',eq:'g'},
   trif:{n:'Tríceps francês com halter',eq:'h'},
   merg:{n:'Mergulho entre duas cadeiras',eq:'hb',bw:1},
-  ros:{n:'Rosca direta',eq:'gh'},
+  ros:{n:'Rosca direta com barra',eq:'g'},
+  rosd:{n:'Rosca direta com halteres',eq:'gh',mg:1},
   pux:{n:'Puxada na frente',eq:'g',c:1},
   barra:{n:'Barra fixa (assistida ou negativa)',eq:'g',lv:1,c:1},
-  rco:{n:'Remada curvada',eq:'gh',c:1},
+  rco:{n:'Remada curvada com barra',eq:'g',c:1},
+  rcod:{n:'Remada curvada com halteres',eq:'gh',c:1,mg:1},
   rba:{n:'Remada baixa na polia',eq:'g',c:1},
   rhal:{n:'Remada unilateral com halter',eq:'h',c:1},
   rinv:{n:'Remada invertida sob uma mesa firme',eq:'hb',c:1,bw:1},
   face:{n:'Face pull (postura)',eq:'g'},
   sman:{n:'Superman (extensão de costas)',eq:'hb',bw:1},
-  agach:{n:'Agachamento livre',eq:'g',lv:1,c:1},
+  agach:{n:'Agachamento livre com barra',eq:'g',lv:1,c:1},
   leg:{n:'Leg press',eq:'g',c:1},
   gob:{n:'Agachamento goblet com halter',eq:'gh',c:1},
   agb:{n:'Agachamento com o peso do corpo',eq:'b',c:1,bw:1},
   bulg:{n:'Agachamento búlgaro (por perna)',eq:'ghb',lv:1,c:1},
-  stiff:{n:'Stiff com halteres ou barra',eq:'gh',c:1},
-  terra:{n:'Levantamento terra romeno',eq:'g',lv:1,c:1},
+  stiff:{n:'Stiff com halteres',eq:'gh',c:1},
+  terra:{n:'Levantamento terra romeno com barra',eq:'g',lv:1,c:1},
   bdia:{n:'Bom-dia com o peso do corpo',eq:'b',bw:1},
   pass:{n:'Passada (por perna)',eq:'ghb',c:1},
   mesa:{n:'Mesa flexora',eq:'g'},
   ext:{n:'Cadeira extensora',eq:'g'},
-  hip:{n:'Hip thrust',eq:'gh',c:1},
+  hip:{n:'Hip thrust com barra',eq:'g',c:1},
+  hipd:{n:'Hip thrust com halter',eq:'gh',c:1,mg:1},
   pontb:{n:'Ponte de glúteo',eq:'b',bw:1},
   pant:{n:'Panturrilha em pé',eq:'ghb'},
   pran:{n:'Prancha (segundos)',eq:'ghb',u:'s'},
@@ -1160,11 +1164,11 @@ var EXD={
 };
 /* cada "espaço" do treino aceita alguns exercícios, do preferido ao menos preferido */
 var SL={
-  quad:['agach','leg','gob','agb'],hinge:['stiff','terra','bdia'],glute:['hip','pontb'],uni:['pass','bulg'],
+  quad:['agach','leg','gob','agb'],hinge:['stiff','terra','bdia'],glute:['hip','hipd','pontb'],uni:['pass','bulg'],
   curl:['mesa'],ext:['ext'],calf:['pant'],
   pushH:['sup','supc','flexi','flex'],pushI:['inc','flexd','cruc'],fly:['peck','cruc'],
-  shoulder:['des','pike'],lateral:['lat','latb'],tri:['tri','trif','merg'],bi:['ros'],
-  pullV:['pux','barra','rinv'],pullH:['rco','rba','rhal','rinv'],rear:['face','sman'],
+  shoulder:['des','pike'],lateral:['lat','latb'],tri:['tri','trif','merg'],bi:['ros','rosd'],
+  pullV:['pux','barra','rinv'],pullH:['rco','rcod','rba','rhal','rinv'],rear:['face','sman'],
   core:['pran','abdi','abdp']
 };
 /* modelos de sessão: os espaços vêm em ordem de prioridade (os últimos caem primeiro se o tempo for curto) */
@@ -1210,7 +1214,7 @@ function pickEx(slot,v,P,used){
   var lv=lvIdx(P),q=EQL[P.equip]||'g';
   var c=SL[slot].filter(function(id){
     var e=EXD[id];
-    return e.eq.indexOf(q)>-1&&(e.lv||0)<=lv&&(e.mx==null||lv<=e.mx)&&used.indexOf(id)<0&&!cuHit(id,P).length;
+    return e.eq.indexOf(q)>-1&&(e.lv||0)<=lv&&(e.mx==null||lv<=e.mx)&&used.indexOf(id)<0&&!(e.mg&&q==='g')&&!cuHit(id,P).length;
   });
   return c.length?c[v%c.length]:null;
 }
@@ -1366,12 +1370,12 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
   add('dbar','Desenvolvimento com barra','g',{lv:1,c:1});
   add('latc','Elevação lateral na polia','g');
   add('crvi','Crucifixo inverso (peck deck invertido)','g');
-  add('tric','Tríceps testa','gh');
+  add('tric','Tríceps testa com barra','g');
   add('flexdi','Flexão diamante','hb',{c:1,bw:1,lv:1});
-  add('rosm','Rosca martelo','gh');
+  add('rosm','Rosca martelo com halteres','gh');
   add('rosi','Rosca inclinada com halteres','gh');
   add('rosp','Rosca na polia','g');
-  add('rosc','Rosca Scott (banco ou máquina)','g');
+  add('rosc','Rosca Scott na máquina','g');
   add('remm','Remada na máquina','g',{c:1});
   add('rcav','Remada cavalinho','g',{c:1});
   add('pulo','Pullover na polia','g');
@@ -1393,7 +1397,7 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
 
   /* biblioteca ampliada: mais máquinas, cabos, halteres, peso do corpo e elástico */
   add('supdb','Supino reto com halteres','gh',{c:1});
-  add('supd','Supino declinado','g',{c:1});
+  add('supd','Supino declinado com barra','g',{c:1});
   add('supim','Supino inclinado na máquina','g',{c:1});
   add('supsm','Supino reto no Smith','g',{c:1});
   add('supis','Supino inclinado no Smith','g',{c:1});
@@ -1407,8 +1411,8 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
   add('remu','Remada unilateral na polia','g',{c:1});
   add('rpen','Remada Pendlay','g',{lv:2,c:1});
   add('rsm','Remada no Smith','g',{c:1});
-  add('rapo','Remada com apoio no peito','gh',{c:1});
-  add('rcs','Remada curvada com pegada supinada','g',{lv:1,c:1});
+  add('rapo','Remada com halteres e apoio no peito','gh',{c:1});
+  add('rcs','Remada curvada com barra, pegada supinada','g',{lv:1,c:1});
   add('pxu','Puxada unilateral na polia','g',{c:1});
   add('pxm','Puxada na máquina articulada','g',{c:1});
   add('bsup','Barra fixa supinada','g',{lv:1,c:1,bw:1});
@@ -1423,22 +1427,22 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
   add('desel','Desenvolvimento com elástico','h',{c:1});
   add('frd','Elevação frontal com halteres','gh');
   add('frp','Elevação frontal na polia','g');
-  add('rhi','Remada alta','gh');
+  add('rhi','Remada alta com halteres','gh');
   add('lean','Elevação lateral inclinada (lean-in)','gh');
   add('latm','Elevação lateral na máquina','g');
   add('crvh','Crucifixo inverso com halteres','gh');
   add('crvp','Crucifixo inverso na polia','g');
   add('yr','Elevação em Y (ombro posterior)','gh');
   add('facel','Face pull com elástico','h');
-  add('ralt','Rosca alternada','gh');
+  add('ralt','Rosca alternada com halteres','gh');
   add('rcon','Rosca concentrada','gh');
   add('rew','Rosca com barra W','g');
   add('rsch','Rosca Scott unilateral com halter','gh');
-  add('rspi','Rosca spider (peito no banco inclinado)','gh');
+  add('rspi','Rosca spider com halteres (peito no banco inclinado)','gh');
   add('rcor','Rosca martelo na polia com corda','g');
   add('rbay','Rosca bayesiana na polia','g');
   add('rel2','Rosca com elástico','h');
-  add('rinvs','Rosca inversa','gh');
+  add('rinvs','Rosca inversa com halteres','gh');
   add('rmc','Rosca martelo cruzada','gh');
   add('tcor','Tríceps corda na polia','g');
   add('tuni','Tríceps unilateral na polia','g');
@@ -1446,11 +1450,11 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
   add('tfpo','Tríceps francês na polia','g');
   add('tbw','Tríceps testa com barra W','g');
   add('tmaq','Mergulho na máquina (tríceps)','g',{c:1});
-  add('supf','Supino fechado (tríceps)','g',{c:1});
+  add('supf','Supino fechado com barra (tríceps)','g',{c:1});
   add('tel','Tríceps com elástico','h');
   add('mgtri','Paralelas, com foco no tríceps','g',{lv:1,c:1,bw:1});
   add('agsm','Agachamento no Smith','g',{c:1});
-  add('agfr','Agachamento frontal','g',{lv:1,c:1});
+  add('agfr','Agachamento frontal com barra','g',{lv:1,c:1});
   add('agpen','Agachamento pendulum','g',{c:1});
   add('lph','Leg press horizontal','g',{c:1});
   add('agsl','Agachamento com salto','b',{lv:1,c:1,bw:1});
@@ -1496,6 +1500,15 @@ var KIND={FBA:'full',FBB:'full',FBC:'full',SUA:'upper',SUB:'upper',INA:'lower',I
   add('pantd','Panturrilha unilateral no degrau','b');
   add('rmoc','Remada curvada com mochila','b',{c:1});
   add('tmoc','Tríceps francês com mochila','b');
+  /* barra e halteres são exercícios separados, cada um com o seu histórico. mg: na academia só entra se a pessoa escolher */
+  add('stib','Stiff com barra','g',{c:1,mg:1});
+  add('tricd','Tríceps testa com halteres','gh',{mg:1});
+  add('supdd','Supino declinado com halteres','g',{c:1,mg:1});
+  add('roscb','Rosca Scott com barra','g',{mg:1});
+  add('rhib','Remada alta com barra','g',{mg:1});
+  add('rinvb','Rosca inversa com barra','g',{mg:1});
+  add('passb','Passada com barra (por perna)','g',{lv:1,c:1,mg:1});
+  add('bulgb','Agachamento búlgaro com barra (por perna)','g',{lv:1,c:1,mg:1});
   add('stipc','Stiff unilateral com o peso do corpo','b',{bw:1});
 })();
 
@@ -1549,7 +1562,38 @@ var EXM={};
   set('rmoc','cos',['bic','ombp'],'pull');
   set('tmoc','tri',[],'');
   set('stipc','pos',['glu'],'');
+  set('supdd','pei',['tri','omb'],'push');
+  set('rcod','cos',['bic','ombp'],'pull');
+  set('rhib','omb',[],'');
+  set('rosd roscb rinvb','bic',[],'');
+  set('tricd','tri',[],'');
+  set('passb bulgb','qua',['glu'],'');
+  set('stib','pos',['glu'],'');
+  set('hipd','glu',['pos'],'');
 })();
+/* os treinos prontos usam os mesmos nomes da biblioteca onde barra e halteres foram separados */
+Object.keys(SESS).forEach(function(k){(SESS[k].ex||[]).forEach(function(e){if(['sup','peck','lat','rco','agach','stiff','hip'].indexOf(e.id)>-1)e.n=EXD[e.id].n;});});
+/* o que anotar no campo kg de cada exercício. Sem lista: peso do corpo */
+var KG_T={
+  h:['kg de cada halter','supc inc cruc des lat rosm rosi enc supdb crinc rapo arn frd rhi crvh yr ralt rspi rinvs agdb stiff rcod rosd tricd supdd bulg pass pcam afe afr step'],
+  h1:['kg do halter que você usa','rhal gob trif sumo pulh rcon rsch rmc tcoi stifu pantu hipd rot lean pant htu'],
+  b:['total, barra + anilhas dos dois lados','sup supib dbar ros rco agach terra hip tric supd rpen rcs encb rew tbw supf agfr tcon gmor rhib rinvb roscb passb bulgb stib'],
+  s:['soma das anilhas dos dois lados, sem a barra do Smith','supsm supis rsm dsm agsm afsm stsm'],
+  p:['soma das anilhas, sem o peso do aparelho','leg hack rcav lph agpen pxm land pants pantl'],
+  m:['número da placa (ou a soma das anilhas)','peck tri pux rba face mesa ext abdp supm wcp cross dmq latc crvi rosp rosc remm pulo pxs pxa flexs abdu cabg abdm supim crbx cruni remu pxu frp latm crvp rcor rbay tcor tuni tfpo tmaq extu mesu flexp flexu htm abdpol glk pantm panb wood pallof'],
+  g:['peso de cada garrafa. Com elástico, deixe vazio','latb crvg'],
+  mo:['peso total da mochila ou garrafa','rgar rmoc tmoc'],
+  e:['elástico não tem kg, deixe vazio','rel puel desel facel rel2 tel stel pontel abdel']
+};
+var KG_M={};Object.keys(KG_T).forEach(function(k){KG_T[k][1].split(' ').forEach(function(id){KG_M[id]=k;});});
+/* exercícios de um lado por vez: as repetições são de cada lado */
+var KG_U=' bulg bulgb pass passb pcam afe afr afsm step rhal ralt rcon rsch rmc tcoi stifu stipc pantu pantd remu pxu cruni tuni extu mesu flexp flexu cabg abdpol abdel coi4 rbay lean latc wood pallof pontu htu rot flexar ';
+function kgTip(id){
+  var e=EXD[id];if(!e||e.hid||e.u==='s')return '';
+  var k=KG_M[id],t=k&&(S.profile.equip!=='body'||k==='g'||k==='mo'||k==='e')?KG_T[k][0]:'só o peso extra, se usar. Sem peso, deixe vazio';
+  if(k==='h'&&e.eq.indexOf('b')>-1&&S.profile.equip!=='body')t+=' (sem halter, deixe vazio)';
+  return t+(KG_U.indexOf(' '+id+' ')>-1?'. Repetições de cada lado':'');
+}
 /* faixa de séries por semana, por grupo e nível (iniciante, intermediário, avançado) */
 var TG={
   pei:[[6,12],[10,16],[12,20]],cos:[[6,12],[10,16],[12,20]],omb:[[6,14],[8,18],[10,22]],ombp:[[3,9],[6,12],[8,16]],
@@ -1559,14 +1603,14 @@ var TG={
 var MAJOR=['pei','cos','omb','qua','pos'];
 /* mais opções por espaço (preferido primeiro); só o programa usa esta lista */
 var SLX={
-  quad:['agach','leg','hack','gob','agb','sumo'],hinge:['stiff','terra','bdia'],glute:['hip','abdu','cabg','pontb'],uni:['pass','bulg'],
+  quad:['agach','leg','hack','gob','agb','sumo'],hinge:['stiff','terra','bdia'],glute:['hip','hipd','abdu','cabg','pontb'],uni:['pass','bulg'],
   curl:['mesa','flexs'],ext:['ext'],calf:['pant','pants','pantl'],
   pushH:['sup','supm','wcp','supc','flexi','flex'],pushI:['inc','supib','flexd','cruc'],fly:['peck','cross','cruc'],
-  shoulder:['des','dmq','dbar','pike'],lateral:['lat','latc','latb'],tri:['tri','tric','trif','merg','flexdi'],bi:['ros','rosm','rosi','rosp','rosc'],
-  pullV:['pux','pxs','pxa','barra','rinv'],pullH:['rco','rba','remm','rcav','rhal','rinv'],rear:['face','crvi','sman','rot'],
+  shoulder:['des','dmq','dbar','pike'],lateral:['lat','latc','latb'],tri:['tri','tric','tricd','trif','merg','flexdi'],bi:['ros','rosd','rosm','rosi','rosp','rosc'],
+  pullV:['pux','pxs','pxa','barra','rinv'],pullH:['rco','rcod','rba','remm','rcav','rhal','rinv'],rear:['face','crvi','sman','rot'],
   core:['pran','abdi','abdp','abdm','abdc','prl']
 };
-SLX.triO=['trif','tric'];
+SLX.triO=['trif','tric','tricd'];
 /* exercícios novos entram no fim de cada espaço: "Sugerir outro treino" passa a variar mais, sem mudar o que já era o preferido */
 (function(){
   var X={
@@ -1637,7 +1681,7 @@ function cleanProg(p){
 /* ---------- geração das opções ---------- */
 function pickX(slot,v,P,used){
   var lv=lvIdx(P),q=EQL[P.equip]||'g';
-  var c=(SLX[slot]||[]).filter(function(id){var e=EXD[id];return e.eq.indexOf(q)>-1&&(e.lv||0)<=lv&&(e.mx==null||lv<=e.mx)&&used.indexOf(id)<0&&!e.hid&&!cuHit(id,P).length;});
+  var c=(SLX[slot]||[]).filter(function(id){var e=EXD[id];return e.eq.indexOf(q)>-1&&(e.lv||0)<=lv&&(e.mx==null||lv<=e.mx)&&used.indexOf(id)<0&&!e.hid&&!(e.mg&&q==='g')&&!cuHit(id,P).length;});
   return c.length?c[v%c.length]:null;
 }
 function rxs(id,lv,equip,style){
@@ -2412,8 +2456,12 @@ var FT={};
   FT.tfr={v:'s',a:'ank',hl:['uarm'],m:'Tríceps',cue:['Cotovelos apontando para cima, perto da cabeça','Estenda os braços acima da cabeça','Desça o halter atrás da cabeça devagar'],
     p:[{t:180,us:180,fs:180},{t:180,us:180,fs:-30}],pr:[g(),dbp()],_x:1};
   FT.tfr.p[0].fs=-180;FT.tfr.p[1].fs=-30;
+  FT.curlb=Object.assign({},FT.curl,{pr:[g(),bar()]});
+  FT.rowbd=Object.assign({},FT.rowb,{cue:['Quadril para trás, costas retas','Puxe os halteres até a cintura','Volte devagar até esticar os braços'],pr:[g(),dbp()]});
+  FT.htd=Object.assign({},FT.ht,{pr:FT.ht.pr.slice(0,2).concat([{k:'db',at:'hip'}])});
   FT.ttt={v:'s',a:'hip',hl:['uarm'],m:'Tríceps',cue:['Deitado, cotovelos apontando para cima','Dobre só os cotovelos levando o peso à testa','Estenda os braços sem abrir os cotovelos'],
     d:{t:270,th:108,sh:6,us:180},p:[{fs:180},{fs:-42}],pr:[{k:'back',off:11,len:95},g(60,28),bar()]};
+  FT.tttd=Object.assign({},FT.ttt,{pr:FT.ttt.pr.slice(0,2).concat([dbp()])});
   FT.ttt.p[0].fs=-180;
   FT.pul={v:'s',a:'ank',hl:['torso'],m:'Costas (dorsais)',cue:['Braços quase estendidos, tronco firme','Puxe os braços até a altura do quadril','Volte devagar sem dobrar os cotovelos'],
     p:[{t:180,us:155,fs:155},{t:180,us:22,fs:22}],pr:[g(),{k:'cable',to:[0,-34]}]};
@@ -2450,10 +2498,10 @@ var FT={};
 /* qual movimento cada exercício usa */
 var FMAP={
   sup:'bpb',supc:'bpd',inc:'inc',flexi:'flexi',flex:'flex',flexd:'flexd',peck:'fly',cruc:'fly',des:'ohp',pike:'pike',lat:'lat',latb:'latb',
-  tri:'pd',trif:'tfr',merg:'dip',ros:'curl',pux:'pdn',barra:'pull',rco:'rowb',rba:'rowc',rhal:'rowh',rinv:'rowi',face:'face',sman:'sman',
-  agach:'sqb',leg:'lp',gob:'gob',agb:'sq',bulg:'lun',stiff:'hgd',terra:'hgb',bdia:'hgn',pass:'lun',mesa:'mesa',ext:'ext',hip:'ht',pontb:'br',
+  tri:'pd',trif:'tfr',merg:'dip',ros:'curlb',rosd:'curl',pux:'pdn',barra:'pull',rco:'rowb',rcod:'rowbd',rba:'rowc',rhal:'rowh',rinv:'rowi',face:'face',sman:'sman',
+  agach:'sqb',leg:'lp',gob:'gob',agb:'sq',bulg:'lun',stiff:'hgd',terra:'hgb',bdia:'hgn',pass:'lun',mesa:'mesa',ext:'ext',hip:'ht',hipd:'htd',pontb:'br',
   pant:'calf',pran:'pran',abdi:'abdi',abdp:'abdp',supm:'bpb',wcp:'bpb',supib:'incb',cross:'fly',mergp:'dip',dmq:'ohp',dbar:'ohpb',latc:'lat',crvi:'crv',
-  tric:'ttt',flexdi:'flex',rosm:'curl',rosi:'curl',rosp:'curlp',rosc:'curl',remm:'rowm',rcav:'rowb',pulo:'pul',pxs:'pdn',pxa:'pdt',enc:'enc',
+  tric:'ttt',tricd:'tttd',supdd:'bpd',roscb:'curlb',rinvb:'curlb',stib:'hgb',passb:'lun',bulgb:'lun',flexdi:'flex',rosm:'curl',rosi:'curl',rosp:'curlp',rosc:'curl',remm:'rowm',rcav:'rowb',pulo:'pul',pxs:'pdn',pxa:'pdt',enc:'enc',
   supdb:'bpd',supd:'bpb',supim:'inc',supsm:'bpb',supis:'incb',crinc:'fly',crbx:'fly',cruni:'fly',flexm:'flexi',flexa:'flex',flexar:'flex',pulh:'pul',
   remu:'rowc',rpen:'rowb',rsm:'rowb',rapo:'rowm',rcs:'rowb',pxu:'pdn',pxm:'pdn',bsup:'pull',bfix:'pull',lomb:'sman',rel:'rowc',puel:'pdn',encb:'enc',
   arn:'ohp',dsm:'ohpb',land:'ohpb',desel:'ohp',frd:'frt',frp:'frt',rhi:'upr',lean:'lat',latm:'lat',crvh:'crv',crvp:'crv',yr:'crv',facel:'face',
@@ -3014,12 +3062,12 @@ function viewTreino(){
         up=e.hi>0&&best.length>=e.s&&best.every(function(x){return x.r>=e.hi;});}
       var xo=ui.xo||(ui.xo={}),xopen=xo[e.id]==null?e.id===firstId:!!xo[e.id],okn=cur.filter(function(x){return x&&x.ok;}).length,xi=ss.ex.indexOf(e),xn=ss.ex.length;
       var full=okn>=e.s;
-      h+='<div class="ex xcard'+(xopen?' open':'')+(full?' ok':'')+'"><button type="button" class="xt" data-a="txtog" data-e="'+e.id+'" aria-expanded="'+xopen+'"><span class="xn"><b>'+(cuHit(e.id).length?'<span class="warn" aria-hidden="true">⚠ </span>':'')+esc(e.n)+'</b><small><span class="mono">'+e.s+' × '+rr+(e.u==='s'?' s':'')+'</span> · <span class="xprog'+(full?' full':'')+'">'+(full?'✓ feito':okn+' de '+e.s+' séries')+'</span></small></span><span class="chev" aria-hidden="true">›</span></button><div class="xbody"'+(xopen?'':' hidden')+'><div class="xmeta">'+figBtn(e.id,e.n)+(lastTxt?'<span class="last">'+lastTxt+'</span>':'')+(up?'<span class="up">subir carga 2,5 a 5%</span>':'')+'</div>'+(cuHit(e.id).length?'<p class="note warn" style="margin:8px 0">Exige '+cuNames(cuHit(e.id),CU_A).join(' e ')+', que você marcou em Cuidados. Troque por outro ou pare se doer.</p>':'')+figPanel(e.id);
+      h+='<div class="ex xcard'+(xopen?' open':'')+(full?' ok':'')+'"><button type="button" class="xt" data-a="txtog" data-e="'+e.id+'" aria-expanded="'+xopen+'"><span class="xn"><b>'+(cuHit(e.id).length?'<span class="warn" aria-hidden="true">⚠ </span>':'')+esc(e.n)+'</b><small><span class="mono">'+e.s+' × '+rr+(e.u==='s'?' s':'')+'</span> · <span class="xprog'+(full?' full':'')+'">'+(full?'✓ feito':okn+' de '+e.s+' séries')+'</span></small></span><span class="chev" aria-hidden="true">›</span></button><div class="xbody"'+(xopen?'':' hidden')+'><div class="xmeta">'+figBtn(e.id,e.n)+(lastTxt?'<span class="last">'+lastTxt+'</span>':'')+(up?'<span class="up">subir carga 2,5 a 5%</span>':'')+'</div>'+(cuHit(e.id).length?'<p class="note warn" style="margin:8px 0">Exige '+cuNames(cuHit(e.id),CU_A).join(' e ')+', que você marcou em Cuidados. Troque por outro ou pare se doer.</p>':'')+figPanel(e.id)+(kgTip(e.id)?'<p class="note kgt" id="kgt-'+e.id+'"><b>No kg, anote:</b> '+kgTip(e.id)+'.</p>':'');
       h+=txwRowsHTML(e,ws);
       if((ws.w&&ws.w[e.id]||[]).length)h+='<div class="wlbl">Séries de trabalho</div>';
       for(var i=0;i<e.s;i++){
         var c=cur[i]||{};
-        h+='<div class="set"><span class="sn">'+(i+1)+'</span><input type="number" step="0.5" inputmode="decimal" placeholder="'+(last&&last[i]&&last[i].kg?last[i].kg:'kg')+'" value="'+(c.kg!=null?c.kg:'')+'" data-f="set" data-e="'+e.id+'" data-i="'+i+'" data-k="kg" aria-label="Carga em kg, série '+(i+1)+'"><input type="number" step="1" inputmode="numeric" placeholder="'+(e.u==='s'?'seg':'reps')+'" value="'+(c.r!=null?c.r:'')+'" data-f="set" data-e="'+e.id+'" data-i="'+i+'" data-k="r" aria-label="Repetições, série '+(i+1)+'"><button class="ck'+(c.ok?' on':'')+'" style="width:34px;height:34px;font-size:17px" data-a="set" data-e="'+e.id+'" data-i="'+i+'" aria-pressed="'+!!c.ok+'" aria-label="Marcar série '+(i+1)+'">✱</button></div>';
+        h+='<div class="set"><span class="sn">'+(i+1)+'</span><input type="number" step="0.5" inputmode="decimal" placeholder="'+(last&&last[i]&&last[i].kg?last[i].kg:'kg')+'" value="'+(c.kg!=null?c.kg:'')+'" data-f="set" data-e="'+e.id+'" data-i="'+i+'" data-k="kg" aria-label="Carga em kg, série '+(i+1)+'"'+(kgTip(e.id)?' aria-describedby="kgt-'+e.id+'"':'')+'><input type="number" step="1" inputmode="numeric" placeholder="'+(e.u==='s'?'seg':'reps')+'" value="'+(c.r!=null?c.r:'')+'" data-f="set" data-e="'+e.id+'" data-i="'+i+'" data-k="r" aria-label="Repetições, série '+(i+1)+'"><button class="ck'+(c.ok?' on':'')+'" style="width:34px;height:34px;font-size:17px" data-a="set" data-e="'+e.id+'" data-i="'+i+'" aria-pressed="'+!!c.ok+'" aria-label="Marcar série '+(i+1)+'">✱</button></div>';
       }
       var inf=exInfo(e),skip=ss.ex.map(function(x){return x.id;});
       h+=secHTML('x-'+e.id,'Aquecer, trocar, mover ou tirar','<div class="chips" style="margin-top:8px">'+txwBtnHTML(e,ws)+'<button type="button" class="ghost sm" data-a="txmv" data-d="-1" data-e="'+e.id+'"'+(xi<=0?' disabled':'')+' aria-label="Subir '+esc(e.n)+'">▲ Subir</button><button type="button" class="ghost sm" data-a="txmv" data-d="1" data-e="'+e.id+'"'+(xi>=xn-1?' disabled':'')+' aria-label="Descer '+esc(e.n)+'">▼ Descer</button></div><div class="xrow"><select class="xsw" data-f="xsw" data-sid="'+sid+'" data-e="'+e.id+'" aria-label="Trocar '+esc(e.n)+'">'+swapOptsHTML(inf.m,P,skip)+'</select><button type="button" class="ghost sm danger" data-a="txdel" data-e="'+e.id+'" aria-label="Tirar '+esc(e.n)+' do treino">Tirar</button></div>',false,'more xopt');
@@ -3111,7 +3159,7 @@ function bodyCard(){
   var cm=wk.length?S.days[wk[wk.length-1]].cm:null,dd=wk.length>1?cm-S.days[wk[0]].cm:null;
   h+=tile('Cintura',cm!=null?nf(cm,1):'—','cm',dd!=null?(dd<0?'−':(dd>0?'+':''))+nf(Math.abs(dd),1)+' cm desde '+fmtD(wk[0]):'registre em 2 dias para ver a variação');
   var any=false;
-  [['agach','Agachamento'],['sup','Supino reto'],['rco','Remada curvada'],['leg','Leg press']].forEach(function(Lf){
+  [['agach','Agachamento'],['sup','Supino reto com barra'],['rco','Remada curvada com barra'],['leg','Leg press']].forEach(function(Lf){
     var pts=[];keys.forEach(function(k){var b=liftBest(S.days[k],Lf[0]);if(b)pts.push({k:k,b:b});});
     if(!pts.length)return;any=true;
     var f=pts[0],l=pts[pts.length-1],pc=pts.length>1?(l.b.e/f.b.e-1)*100:null;

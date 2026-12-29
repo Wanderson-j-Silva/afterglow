@@ -169,6 +169,13 @@ location.hash='#ajustes';T.S.profile.dp=[{a:mais(-5),b:mais(9),k:'def',v:500}];T
 ok('baixar o déficit vale de hoje em diante',T.S.profile.def===300&&T.S.profile.dp.length===2&&T.S.profile.dp[0].v===500&&T.S.profile.dp[0].b===mais(-1)&&T.S.profile.dp[1].v===300&&T.S.profile.dp[1].a===hj);
 q('[data-a=cuh][data-v=car]').click();q('[data-a=cua][data-v=ob]').click();ok('desmarcar limpa tudo',T.S.profile.care===false&&!T.S.profile.cu.a.length);T.S.profile.dp=[];
 location.hash='#treino';zera();
+/* barra e halteres separados, com dica do que anotar */
+ok('nenhum exercício mistura barra e halteres',T.x("Object.keys(EXD).every(function(i){return !/barra.*halter|halter.*barra/i.test(EXD[i].n);})"));
+ok('todo exercício com carga diz o que anotar',T.x("Object.keys(KG_M).every(function(i){return EXD[i];})&&Object.keys(EXD).every(function(i){var e=EXD[i];return KG_M[i]||e.hid||e.bw||e.u==='s'||i==='barra'||i==='abdsu'||!/halter|com barra|máquina|polia|smith|leg press|cadeira|elástico/i.test(e.n);})"));
+ok('dica combina com o equipamento do nome',T.x("Object.keys(EXD).every(function(i){var n=EXD[i].n,k=KG_M[i];return (!/com barra/i.test(n)||k==='b')&&(!/com halteres/i.test(n)||k==='h');})"));
+ok('todo exercício tem músculo e figura válidos',T.x("Object.keys(EXD).every(function(i){return EXD[i].hid||(EXM[i]&&(!figKey(i)||FT[figKey(i)]));})"));
+ok('na academia o app segue sugerindo os mesmos; em casa, halteres',T.x("(function(){var g=normProfile({sv:SV,equip:'gym',level:'int',sessMin:60}),h=normProfile({sv:SV,equip:'home',level:'int',sessMin:60}),a={mu:['cos','bic'],ex:[],v:0},b={mu:['cos','bic'],ex:[],v:0};muBuild(a,g);muBuild(b,h);var A=a.ex.map(function(e){return e.id;}),B=b.ex.map(function(e){return e.id;});return A.indexOf('rco')>-1&&A.indexOf('ros')>-1&&A.indexOf('rcod')<0&&B.indexOf('rcod')>-1&&B.indexOf('rosd')>-1&&B.indexOf('rco')<0;})()"));
+T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no treino',/barra \+ anilhas/.test(q('#kgt-sup').textContent));zera();
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
