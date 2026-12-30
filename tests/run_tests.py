@@ -176,6 +176,16 @@ ok('dica combina com o equipamento do nome',T.x("Object.keys(EXD).every(function
 ok('todo exercício tem músculo e figura válidos',T.x("Object.keys(EXD).every(function(i){return EXD[i].hid||(EXM[i]&&(!figKey(i)||FT[figKey(i)]));})"));
 ok('na academia o app segue sugerindo os mesmos; em casa, halteres',T.x("(function(){var g=normProfile({sv:SV,equip:'gym',level:'int',sessMin:60}),h=normProfile({sv:SV,equip:'home',level:'int',sessMin:60}),a={mu:['cos','bic'],ex:[],v:0},b={mu:['cos','bic'],ex:[],v:0};muBuild(a,g);muBuild(b,h);var A=a.ex.map(function(e){return e.id;}),B=b.ex.map(function(e){return e.id;});return A.indexOf('rco')>-1&&A.indexOf('ros')>-1&&A.indexOf('rcod')<0&&B.indexOf('rcod')>-1&&B.indexOf('rosd')>-1&&B.indexOf('rco')<0;})()"));
 T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no treino',/barra \+ anilhas/.test(q('#kgt-sup').textContent));zera();
+/* adicionar e tirar séries */
+[['treino pronto',{sid:'UA',rest:false}],['por músculos',{sid:T.x("muId('"+hj+"')"),rest:false,av:{n:'x',mu:['pei'],ex:[{id:'sup',s:3,lo:6,hi:10,u:'rep',man:1}],v:0}}]].forEach(function(c){
+  T.S.days={};T.S.days[hj]=c[1];T.ui.cur=hj;T.ui.xo={sup:true};T.render();
+  var ns=function(){return V.querySelectorAll('[data-a=set][data-e=sup]').length;},bt=function(v){q('[data-a=setn][data-e=sup][data-v="'+v+'"]').click();},n0=ns(),sd=function(){return T.S.days[hj].ws[T.S.days[hj].sid].sets.sup;};
+  bt(1);bt(1);ok(c[0]+': adicionar séries',ns()===n0+2);T.render();ok(c[0]+': continua ao redesenhar',ns()===n0+2);
+  q('[data-f=set][data-e=sup][data-i="'+n0+'"][data-k=kg]').value='60';q('[data-f=set][data-e=sup][data-i="'+n0+'"][data-k=kg]').dispatchEvent(new Event('change',{bubbles:true}));
+  q('[data-a=set][data-e=sup][data-i="'+(n0+1)+'"]').click();ok(c[0]+': série a mais repete a carga da anterior',sd()[n0+1].ok&&sd()[n0+1].kg===60);
+  bt(-1);ok(c[0]+': série feita pede confirmação',ns()===n0+2&&!!q('.xcard [role=alert]'));bt(-1);ok(c[0]+': segundo toque tira',ns()===n0+1&&sd().length===n0+1);
+  bt(-1);bt(-1);ok(c[0]+': dá para ficar abaixo do plano',ns()===n0-1);for(var z=0;z<9;z++){var bb=q('[data-a=setn][data-e=sup][data-v="-1"]');if(!bb.disabled)bb.click();}ok(c[0]+': mínimo de uma série',ns()===1);
+});zera();
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
