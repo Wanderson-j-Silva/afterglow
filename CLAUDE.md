@@ -16,6 +16,7 @@ App de dieta e treino em estilo de jogo. Interface em português do Brasil. Um a
 - Dia: `S.days['AAAA-MM-DD']` com `type` (plantão ou folga, se forçado), `rest`, `sid`, `av` (treino por músculos), `ws` (séries registradas; `ws[sessão].ns` guarda o número de séries mudado só naquele dia), `m` (refeições), `s` (suplementos), `kg`, `w` (água).
 - Rotas por hash: `#sistema`, `#refeicoes` (aba "Dieta"), `#treino`, `#evolucao`, `#ajustes`, `#planodieta`, `#suplementos`.
 - Ações de clique via `data-a` tratadas em `act()`. Prefixos: `mu`, `tx`, `pl`, `pd`, `sx`, `tc` (calendário do Treino), `wz` (perguntas para montar o plano, dentro do Treino; estado em `ui.wz`), `pg` (meu programa).
+- Foto do prato (`fotoHTML`, `foAsk`, ações `fo*`): só aparece dentro do Claude, pela capacidade `sample` com imagens declarada no artifact. No site não há IA, então nada aparece. A foto não é salva.
 - Importar plano: `doImportPlan` (veja `docs/formato-do-plano.md`). Aceito também pela caixa "Importar uma cópia".
 
 ## Publicar (GitHub Pages)

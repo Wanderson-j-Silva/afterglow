@@ -186,6 +186,21 @@ T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no tr
   bt(-1);ok(c[0]+': série feita pede confirmação',ns()===n0+2&&!!q('.xcard [role=alert]'));bt(-1);ok(c[0]+': segundo toque tira',ns()===n0+1&&sd().length===n0+1);
   bt(-1);bt(-1);ok(c[0]+': dá para ficar abaixo do plano',ns()===n0-1);for(var z=0;z<9;z++){var bb=q('[data-a=setn][data-e=sup][data-v="-1"]');if(!bb.disabled)bb.click();}ok(c[0]+': mínimo de uma série',ns()===1);
 });zera();
+/* foto do prato */
+T.S.days={};T.ui.cur=hj;location.hash='#refeicoes';T.ui.open={0:true};T.ui.fo=null;T.render();
+ok('foto: sem o Claude, o botão não aparece',!q('[data-a=fopick]'));
+T.x('SM={json:function(){}}');T.render();ok('foto: com o Claude, o botão aparece',!!q('[data-a=fopick]')&&q('[data-f=fofile]').accept==='image/*');
+T.ui.fo={k:hj,i:0,st:'load',hint:'',its:[]};T.x("foDone({itens:[{n:'<img src=x onerror=1>',g:100,kcal:200,p:10,c:20,f:5},{n:'Arroz',g:'150',p:4,c:42,f:0},{n:'ruim',g:-5,kcal:9},null,{n:'sem peso',kcal:90}],conf:'zzz',obs:'<b>x</b>'})");T.render();
+ok('foto: itens inválidos saem e kcal faltando é calculada',T.ui.fo.its.length===2&&T.ui.fo.its[1].kcal===184);
+ok('foto: texto da resposta não vira HTML',!q('.foto img')&&!q('.foto .note b b')&&q('.foto .it .in').textContent.indexOf('<img')===0);
+var fg=q('[data-f=fog][data-j="0"]');fg.value='200';fg.dispatchEvent(new Event('change',{bubbles:true}));T.render();
+ok('foto: mudar os gramas recalcula',q('.foto .fk').textContent.indexOf('400 kcal')===0&&q('.foto .big').textContent.indexOf('584')>-1);
+T.S.days[hj]={m:{0:{d:false,it:[{n:'antigo',kcal:1,p:0,c:0,f:0}]}}};T.render();q('[data-a=fosave][data-v=add]').click();
+ok('foto: somar mantém os itens',T.S.days[hj].m[0].it.length===3&&!T.ui.fo&&T.S.days[hj].m[0].it[1].kcal===400);
+T.ui.fo={k:hj,i:0,st:'load',hint:'',its:[]};T.x("foDone({itens:[{n:'Ovo',g:50,kcal:78,p:6,c:1,f:5}]})");T.render();q('[data-a=fosave][data-v=rep]').click();
+ok('foto: usar no lugar troca os itens e não marca como comida',T.S.days[hj].m[0].it.length===1&&T.S.days[hj].m[0].it[0].n==='Ovo (50 g)'&&!T.S.days[hj].m[0].d);
+T.ui.fo={k:hj,i:0,st:'load',hint:'',its:[]};T.x("foDone({itens:[]})");T.render();ok('foto: sem comida avisa',!!q('.foto [role=alert]'));
+T.ui.fo=null;T.ui.open={};T.x('SM=null');location.hash='#treino';zera();
 /* foco volta para o mesmo botão */
 location.hash='#sistema';T.render();
 var b=document.querySelector('[data-a=water][data-n="3"]');b.focus();b.click();
