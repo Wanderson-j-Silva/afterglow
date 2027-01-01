@@ -188,7 +188,11 @@ T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no tr
 });zera();
 /* foto do prato */
 T.S.days={};T.ui.cur=hj;location.hash='#refeicoes';T.ui.open={0:true};T.ui.fo=null;T.render();
-ok('foto: sem o Claude, o botão não aparece',!q('[data-a=fopick]'));
+ok('foto: sem o Claude, aparece o caminho de copiar e colar',!!q('#s-foto [data-a=focopy]')&&!q('[data-a=fopick]'));
+q('#fo-t').value='não sei';q('[data-a=fopaste]').click();ok('foto: resposta ruim avisa',q('#fo-m').textContent.indexOf('Não reconheci')===0&&!T.ui.fo);
+q('#fo-t').value='Claro! {\u201citens\u201d:[{"n":"Feijão","g":100,"kcal":76,"p":5,"c":14,"f":1}],"conf":"alta","obs":""} Bom apetite';q('[data-a=fopaste]').click();
+ok('foto: resposta colada vira estimativa',T.ui.fo.its.length===1&&q('.foto .big').textContent.indexOf('76')>-1);
+var fm=q('[data-f=fomeal]');fm.value='1';fm.dispatchEvent(new Event('change',{bubbles:true}));T.render();q('[data-a=fosave]').click();ok('foto: vai para a refeição escolhida',T.S.days[hj].m[1].it.some(function(x){return x.n==='Feijão (100 g)';}));T.S.days={};T.ui.foI=null;
 T.x('SM={json:function(){}}');T.render();ok('foto: com o Claude, o botão aparece',!!q('[data-a=fopick]')&&q('[data-f=fofile]').accept==='image/*');
 T.ui.fo={k:hj,i:0,st:'load',hint:'',its:[]};T.x("foDone({itens:[{n:'<img src=x onerror=1>',g:100,kcal:200,p:10,c:20,f:5},{n:'Arroz',g:'150',p:4,c:42,f:0},{n:'ruim',g:-5,kcal:9},null,{n:'sem peso',kcal:90}],conf:'zzz',obs:'<b>x</b>'})");T.render();
 ok('foto: itens inválidos saem e kcal faltando é calculada',T.ui.fo.its.length===2&&T.ui.fo.its[1].kcal===184);
