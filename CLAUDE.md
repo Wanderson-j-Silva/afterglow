@@ -17,6 +17,7 @@ App de dieta e treino em estilo de jogo. Interface em português do Brasil. Um a
 - Rotas por hash: `#sistema`, `#refeicoes` (aba "Dieta"), `#treino`, `#evolucao`, `#ajustes`, `#planodieta`, `#suplementos`.
 - Ações de clique via `data-a` tratadas em `act()`. Prefixos: `mu`, `tx`, `pl`, `pd`, `sx`, `tc` (calendário do Treino), `wz` (perguntas para montar o plano, dentro do Treino; estado em `ui.wz`), `pg` (meu programa).
 - Foto do prato (`foCard` no topo da Dieta, `fotoHTML`, `foAsk`, ações `fo*`): dentro do Claude a análise é direta, pela capacidade `sample` com imagens declarada no artifact. No site não há IA, então vale copiar o pedido, usar em outra IA e colar a resposta (`foManual`). A foto não é salva.
+- Alimentos: `F0` (lista antiga) + `FX` por categoria (ids `t…` = número na TACO 4ª ed., `e…` = média estimada), por 100 g. Não mude ids: o histórico usa. `foodSearch` faz a busca (pedaços, apelidos em `FSYN`, erro de digitação).
 - Importar plano: `doImportPlan` (veja `docs/formato-do-plano.md`). Aceito também pela caixa "Importar uma cópia".
 
 ## Publicar (GitHub Pages)

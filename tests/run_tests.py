@@ -186,6 +186,31 @@ T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no tr
   bt(-1);ok(c[0]+': série feita pede confirmação',ns()===n0+2&&!!q('.xcard [role=alert]'));bt(-1);ok(c[0]+': segundo toque tira',ns()===n0+1&&sd().length===n0+1);
   bt(-1);bt(-1);ok(c[0]+': dá para ficar abaixo do plano',ns()===n0-1);for(var z=0;z<9;z++){var bb=q('[data-a=setn][data-e=sup][data-v="-1"]');if(!bb.disabled)bb.click();}ok(c[0]+': mínimo de uma série',ns()===1);
 });zera();
+/* banco de alimentos */
+(function(){
+var F=T.x('F0'),GN=T.x('FGN'),GG=T.x('FG'),nz=T.x('txNorm'),ids={},nms={},rep=[],ruim=[],sg=[];
+F.forEach(function(r){var n=nz(r[1]);if(ids[r[0]]||nms[n])rep.push(r[1]);ids[r[0]]=nms[n]=1;if(!(r[2]>=0&&r[2]<=900&&r[3]>=0&&r[4]>=0&&r[5]>=0&&r[3]+r[4]+r[5]<=101&&r[6]>=0)||(r[6]>0)!==!!r[7])ruim.push(r[1]);if(!GN.some(function(g){return g[0]===GG[r[0]];}))sg.push(r[1]);});
+ok('alimentos: lista grande ('+F.length+')',F.length>750);
+ok('alimentos: sem repetição: '+rep,!rep.length);ok('alimentos: valores e unidades válidos: '+ruim,!ruim.length);ok('alimentos: todos têm categoria: '+sg,!sg.length);
+ok('alimentos: todos os antigos continuam',['arroz','feijao','frango','whey','pizza','maltodex'].every(function(i){return T.x('food')(i);}));
+location.hash='#refeicoes';T.ui.cur=hj;T.ui.fq='frango grelhado';T.render();ok('alimentos: quem começa com a busca vem primeiro',q('#flist .frow b').textContent==='Frango grelhado (peito)');
+T.ui.fq='';T.render();var sc=q('[data-f=fcat]');sc.value='f';sc.dispatchEvent(new Event('change',{bubbles:true}));ok('alimentos: filtro por categoria',V.querySelectorAll('#flist .frow').length===40&&q('#flist').textContent.indexOf('Abacate')>-1&&q('#flist').textContent.indexOf('Arroz')<0);
+q('[data-a=fmore]').click();ok('alimentos: mostrar mais',V.querySelectorAll('#flist .frow').length>40);
+T.ui.fg='';T.ui.fmax=0;T.ui.open={0:true};T.S.days={};T.render();q('#af-0').value='Coxinha de frango';q('#ag-0').value='100';q('[data-a=madd][data-i="0"]').click();ok('alimentos: alimento novo entra na refeição',T.x("totals")&&Math.round(T.x("sumItems(mealItems('"+hj+"',0))").k)>=283);
+T.S.foods.custom.zz={n:'Coxinha de frango',k:1,p:0,c:0,f:0,u:0,un:''};ok('alimentos: o criado pela pessoa vale mais que o da lista',T.x('findFood')('coxinha de frango').id==='zz');delete T.S.foods.custom.zz;
+T.S.days={};T.ui.open={};
+/* busca inteligente na refeição */
+T.ui.open={0:true};T.render();var dig=function(s){var e=q('#af-0');e.value=s;e.dispatchEvent(new Event('input',{bubbles:true}));return [].map.call(V.querySelectorAll('#as-0 .sug b'),function(x){return x.textContent;});};
+ok('busca: duas letras já trazem opções',dig('ar').length>3&&dig('arr')[0]==='Arroz branco cozido'&&dig('feij')[0]==='Feijão carioca cozido');
+ok('busca: fora de ordem e sem acento',dig('grelhado fran')[0]==='Frango grelhado (peito)'&&dig('pao fran')[0]==='Pão francês');
+ok('busca: apelido regional',dig('aipim').some(function(x){return /Mandioca cozida/.test(x);})&&dig('coca').some(function(x){return /cola/.test(x);}));
+ok('busca: erro de digitação',dig('fraango')[0].indexOf('Frango')===0&&dig('bananna')[0].indexOf('Banana')===0);
+ok('busca: plural',dig('ovos')[0].indexOf('Ovo')===0);ok('busca: nada encontrado avisa',!dig('xyzw').length&&q('#as-0').textContent.indexOf('Não achei')===0);
+dig('pao fran');q('#as-0 .sug').click();ok('busca: tocar escolhe o alimento',q('#af-0').value==='Pão francês'&&q('#as-0').textContent.indexOf('1 un = 50 g')>-1);
+q('#au-0').value='2';q('[data-a=madd][data-i="0"]').click();var itz=T.x("mealItems('"+hj+"',0)");ok('busca: adiciona por unidade',itz[itz.length-1].k==='pao'&&itz[itz.length-1].g===100);
+q('#af-0').value='queij';q('[data-a=madd][data-i="0"]').click();ok('busca: sem escolher, mantém o texto e mostra opções',q('#af-0').value==='queij'&&V.querySelectorAll('#as-0 .sug').length>3);
+T.S.days={};T.ui.open={};T.render();
+})();
 /* foto do prato */
 T.S.days={};T.ui.cur=hj;location.hash='#refeicoes';T.ui.open={0:true};T.ui.fo=null;T.render();
 ok('foto: sem o Claude, aparece o caminho de copiar e colar',!!q('#s-foto [data-a=focopy]')&&!q('[data-a=fopick]'));
