@@ -192,6 +192,7 @@ textarea{width:100%;min-height:90px;font-family:var(--fm);font-size:12px}
 .foto{border:1px solid var(--line,#33284a);border-radius:14px;padding:12px;display:grid;gap:10px;margin-bottom:6px}.foto p{margin:0}.fol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.foto textarea{width:100%}.foto .it{grid-template-columns:1fr 70px auto 30px}.foto .fk{display:block;color:var(--dim);font-size:12px}.foto>img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
 .sugs{flex:1 0 100%;display:grid;max-height:330px;overflow-y:auto}.sugs:empty{display:none}.sugs .note{margin:4px 0}.sug{display:grid;gap:2px;text-align:left;padding:10px 8px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line,#33284a);color:inherit;font:inherit;cursor:pointer}.sug:hover{background:rgba(255,255,255,.05)}.sug .mono{font-size:12px;color:var(--dim)}
 .cam{position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column}.cam video{flex:1;min-height:0;width:100%;object-fit:contain}.cam-m{margin:0;padding:10px 16px;text-align:center;font-size:14px;color:#fff}.cam-b{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}.cam-b .ghost{justify-self:start;color:#fff}.shot{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ff3ea5;cursor:pointer}.shot:disabled{opacity:.35}.shot:focus-visible{outline:3px solid #35e0e0;outline-offset:3px}.foto a{color:var(--cyan)}
+.bio{margin:0}.bio>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.bio dd{margin:0;text-align:right}.bid{color:var(--dim);font-size:12px;margin-left:6px}.tile .bid{margin:0}.bid.up{color:var(--cyan)}.bid.dn{color:var(--warn)}
 .setn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.setn button{min-height:40px}.setn button:disabled{opacity:.4}
 .kgt{margin:10px 0 8px}.kgt b{color:var(--bone)}
 .cubox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px 14px;font-size:13px;line-height:1.5}.cubox p{margin:4px 0 0}.cubox ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
@@ -967,7 +968,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2027.01.02-b';
+var APPV='2027.01.02-c';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -3242,7 +3243,7 @@ function viewSistema(){
   h+=planSumHTML();
   var cw=curWeight(),wa=weekAvgWeight(),prog=P.w0!==P.goal?clamp((P.w0-cw)/(P.w0-P.goal)*100,0,100):0;
   h+='<section class="card" id="s-peso"><div class="eyebrow">Peso e medidas</div><div class="res" style="margin:0 0 12px">'+tile('Inicial',nf(P.w0,1),'kg')+tile('Atual',nf(cw,1),'kg',wa!=null?'média de 7 dias: '+nf(wa,1)+' kg':'')+tile('Meta',nf(P.goal,1),'kg')+tile('Progresso',nf(prog),'%')+'</div><div class="xpbar" role="progressbar" aria-label="Progresso até o peso-alvo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(prog)+'"><i style="width:'+prog.toFixed(0)+'%"></i></div>'
-    +'<div class="fields" style="margin-top:14px"><label class="fld"><span>Peso em jejum de hoje (kg)</span><input type="number" step="0.1" inputmode="decimal" data-f="day" data-k="kg" value="'+(d.kg!=null?d.kg:'')+'"></label><label class="fld"><span>Cintura no umbigo (cm)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="cm" value="'+(d.cm!=null?d.cm:'')+'"></label><label class="fld"><span>Sono (horas)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="sl" value="'+(d.sl!=null?d.sl:'')+'"></label></div><p class="note">Pese em jejum, depois de urinar. Cintura uma vez por semana.</p></section>';
+    +'<div class="fields" style="margin-top:14px"><label class="fld"><span>Peso em jejum de hoje (kg)</span><input type="number" step="0.1" inputmode="decimal" data-f="day" data-k="kg" value="'+(d.kg!=null?d.kg:'')+'"></label><label class="fld"><span>Cintura no umbigo (cm)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="cm" value="'+(d.cm!=null?d.cm:'')+'"></label><label class="fld"><span>Sono (horas)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="sl" value="'+(d.sl!=null?d.sl:'')+'"></label></div><p class="note">Pese em jejum, depois de urinar. Cintura uma vez por semana.</p>'+go('evolucao','s-bio','ghost sm',bioDays().length?'Ver bioimpedância':'Registrar bioimpedância')+'</section>';
   var cups=Math.ceil(P.water/250),on=Math.round((d.w||0)/250),cu='';
   for(var c=1;c<=cups;c++)cu+='<button class="cup'+(c<=on?' on':'')+'" data-a="water" data-n="'+c+'" aria-label="'+(c*250)+' ml"></button>';
   h+='<section class="card" id="s-agua"><div class="eyebrow">Água e suplementos</div><div class="mono" style="font-size:20px">'+nf((d.w||0)/1000,2)+' <small style="color:var(--dim);font-size:12px">de '+nf(P.water/1000,1)+' L · cada copo 250 ml</small></div><div class="cups">'+cu+'</div><div class="chips">'+supList().map(function(s){return '<button class="chip'+(d.s&&d.s[s.id]?' ok':'')+'" data-a="sup" data-s="'+esc(s.id)+'">'+esc(s.n)+'</button>';}).join('')+'<button class="ghost sm" data-a="sxgo">'+(supList().length?'Gerenciar':'Informar meus suplementos')+'</button></div></section>';
@@ -3636,6 +3637,39 @@ function bodyCard(){
   h+='</div>'+(any?'':'<p class="note">Marque as séries na tela Treino e a evolução das cargas aparece aqui.</p>')+'<p class="note">Meça a cintura no umbigo, uma vez por semana, e refaça a bioimpedância a cada 4 semanas nas mesmas condições.</p></section>';
   return h;
 }
+/* Bioimpedância: exame guardado no dia, em S.days[data].bio. [campo, nome, unidade, mínimo, máximo, casas, sentido bom (1 sobe, -1 desce, 0 neutro)] */
+var BIO=[['bf','Gordura','%',3,70,1,-1],['sm','Músculo esquelético','kg',5,90,1,1],['mm','Massa muscular total','kg',15,140,1,1],['wt','Água','%',20,80,1,0],['vf','Gordura visceral','',1,60,1,-1],['tmb','Metabolismo','kcal',600,5000,0,0],['ob','Obesidade','%',-50,200,1,-1],['bn','Ossos','kg',0.5,8,1,0],['pt','Proteína','%',5,35,1,0],['ma','Idade metabólica','anos',10,100,0,-1]];
+function bioDays(){return Object.keys(S.days).filter(function(k){var d=S.days[k];return d.bio&&d.bio.bf>0&&d.kg>0;}).sort();}
+function bioAll(k){var d=S.days[k],b=d.bio,o={kg:d.kg,imc:d.kg/Math.pow(S.profile.h/100,2),fk:d.kg*b.bf/100,lm:d.kg*(1-b.bf/100)};BIO.forEach(function(x){if(b[x[0]]!=null)o[x[0]]=b[x[0]];});return o;}
+/* grava o exame. O mais recente também atualiza peso, gordura e metabolismo do perfil */
+function bioSave(k,kg,v){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k))||isNaN(pkey(k))||dkey(pkey(k))!==k||k>dkey(new Date()))return 'Confira a data do exame.';
+  kg=num(kg);if(!(kg>=30&&kg<=300))return 'Informe o peso do exame.';
+  var b={},bad='';BIO.forEach(function(x){var r=v[x[0]];if(r==null||String(r).trim()==='')return;var n=num(r);if(n==null||n<x[3]||n>x[4]){if(!bad)bad=x[1];return;}b[x[0]]=n;});
+  if(bad)return 'Confira o valor de '+bad.toLowerCase()+'.';if(!b.bf)return 'Informe a gordura em %.';
+  var d=edit(k),P=S.profile;d.kg=kg;d.bio=b;saveDay(k);
+  var l=bioDays(),w=weighIns();
+  if(l[l.length-1]===k){P.bf=b.bf;if(b.tmb)P.bia=b.tmb;}
+  if(w[w.length-1]===k){var o={w:P.w,obj:P.obj,prmin:P.prmin,prot:P.prot,water:P.water,def:P.def};P.w=kg;applyAuto('w',o);}
+  saveProfile();return '';
+}
+function bioCard(){
+  var l=bioDays(),k=ui.bioK&&l.indexOf(ui.bioK)>-1?ui.bioK:l[l.length-1],h='<section class="card" id="s-bio"><div class="eyebrow">Bioimpedância</div>',ms=ui.bioMsg;ui.bioMsg='';
+  if(ms)h+='<p class="note" role="status">'+esc(ms)+'</p>';
+  if(k){
+    var c=bioAll(k),pk=l[l.indexOf(k)-1],p=pk&&bioAll(pk);
+    if(l.length>1)h+='<label class="fld" style="margin-bottom:12px"><span>Exame</span><select data-f="biok">'+l.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===k?' selected':'')+'>'+fmtD(x,{day:'2-digit',month:'2-digit',year:'numeric'})+'</option>';}).join('')+'</select></label>';
+    else h+='<p class="sub" style="margin:0 0 12px">Exame de '+fmtD(k,{day:'2-digit',month:'2-digit',year:'numeric'})+'</p>';
+    var df=function(id,dec,dir){if(!p||p[id]==null||c[id]==null)return '';var v=Math.round((c[id]-p[id])*Math.pow(10,dec))/Math.pow(10,dec);return '<span class="bid '+(v&&dir?(v*dir>0?'up':'dn'):'')+'">'+(v>0?'+':(v<0?'−':''))+nf(Math.abs(v),dec)+'</span>';};
+    h+='<div class="res" style="margin:0 0 12px">'+tile('Peso',nf(c.kg,1),'kg',df('kg',1,0))+tile('Massa de gordura',nf(c.fk,1),'kg',df('fk',1,-1))+tile('Massa magra',nf(c.lm,1),'kg',df('lm',1,1))+tile('IMC',nf(c.imc,1),'',df('imc',1,0))+'</div><dl class="bio">';
+    BIO.forEach(function(x){if(c[x[0]]==null)return;h+='<div><dt>'+x[1]+'</dt><dd class="mono">'+nf(c[x[0]],x[5])+(x[2]?' '+x[2]:'')+' '+df(x[0],x[5],x[6])+'</dd></div>';});
+    h+='</dl><p class="note">'+(p?'A diferença é em relação ao exame de '+fmtD(pk,{day:'2-digit',month:'2-digit',year:'numeric'})+'. ':'No próximo exame, a diferença de cada número aparece aqui. ')+'A balança estima esses valores e eles mudam com água, comida e horário. Compare exames feitos nas mesmas condições, a cada 4 semanas. Olhe a tendência, não um exame só.</p>';
+    if(l.length>1)h+='<p class="lbl" style="margin:14px 0 4px">Massa de gordura (kg)</p>'+lineChart(l.map(function(x){return {t:pkey(x).getTime(),y:bioAll(x).fk};}),{empty:'',dec:1,label:'Massa de gordura em cada exame, em quilos'});
+  }else h+='<p class="sub">Guarde aqui os números da sua balança ou do exame e acompanhe o que mudou entre um e outro.</p>';
+  h+='<details class="more"'+(ui.bioF?' open':'')+'><summary data-a="biof">'+(k?'Registrar ou corrigir um exame':'Registrar exame')+'</summary><div class="form2" style="margin-top:10px"><label class="fld"><span>Data</span><input type="date" id="bi-d" max="'+dkey(new Date())+'" value="'+dkey(new Date())+'"></label><label class="fld"><span>Peso (kg)</span><input type="number" id="bi-kg" step="0.1" inputmode="decimal"></label>'
+    +BIO.map(function(x){return '<label class="fld"><span>'+x[1]+(x[2]?' ('+x[2]+')':'')+'</span><input type="number" id="bi-'+x[0]+'" step="'+(x[5]?'0.1':'1')+'" inputmode="decimal"></label>';}).join('')+'</div><p class="note" id="bi-m" role="alert"></p><p class="note">Só data, peso e gordura são obrigatórios. Salvar na mesma data troca o exame daquele dia. O exame mais recente atualiza o peso, a gordura e a TMB do exame em Ajustes.</p><div class="chips"><button type="button" class="btn" data-a="biosave">Salvar exame</button>'+(k?'<button type="button" class="ghost danger" data-a="biodel" data-k="'+k+'">'+(ui.bioDel===k?'Apagar mesmo':'Apagar exame de '+fmtD(k,{day:'2-digit',month:'2-digit'}))+'</button>':'')+'</div></details></section>';
+  return h;
+}
 function viewEvolucao(){
   var P=S.profile,today=dkey(new Date()),a=weekStats(today,7),b=weekStats(dkey(addDays(new Date(),-7)),7),T=stats(),keys=rangeKeys();
   var wa=avg(a.kg),wb=avg(b.kg),sug='';
@@ -3663,6 +3697,7 @@ function viewEvolucao(){
   h+='<section class="card"><div class="eyebrow">Calorias por dia</div>'+barChart(ci,{empty:'Marque refeições para ver o gráfico.',ref:ci.length?Math.round(sumB/ci.length):null,refLabel:'orçamento médio',label:'Calorias consumidas por dia'})+'<p class="note">Barras rosa ficam dentro do orçamento do dia.</p></section></div>';
   var cmp=keys.filter(function(k){return S.days[k].cm;}).map(function(k){return {t:pkey(k).getTime(),y:S.days[k].cm};});
   h+='<section class="card"><div class="eyebrow">Cintura</div>'+lineChart(cmp,{empty:'Registre a cintura em pelo menos 2 dias deste período.',dec:1,label:'Cintura ao longo do tempo, em centímetros'})+'</section>';
+  h+=bioCard();
   h+=bodyCard();
   if(P.mods.taf){
   h+='<section class="card"><div class="eyebrow">Marcas do TAF</div><div class="taf">';
@@ -4725,6 +4760,11 @@ function doImportPlan(txtArg,mk){
     });
     if(ns)out.push('suplementos: '+ns);
   }
+  /* exames de bioimpedância: do mais antigo para o mais novo */
+  if(Array.isArray(o.exames)){
+    var nx=0;o.exames.slice(0,60).filter(function(x){return x&&typeof x==='object';}).sort(function(x,y){return String(x.data)<String(y.data)?-1:1;}).forEach(function(x){if(!bioSave(x.data,x.kg,x))nx++;});
+    if(nx)out.push('bioimpedância: '+nx+' exame'+(nx>1?'s':''));
+  }
   if(!out.length)return fail('O plano não trouxe nada que eu consiga aplicar.');
   saveProfile();
   ui[mk]='Aplicado: '+out.join('; ')+'. Veja em Treino, Dieta e Evolução.';
@@ -4820,6 +4860,13 @@ function act(a,b){
     b.disabled=true;im1.textContent='Conferindo a chave...';
     iaTest(ik).then(function(){try{localStorage.setItem(IAK,ik);}catch(e){}if(ui.fo&&ui.fo.st==='err')ui.fo=null;if(route()==='refeicoes')render();},function(e){b.disabled=false;im1.textContent=FO_ERR[e.code]||FO_ERR.ia_off;});return;
   }
+  if(a==='biof'){ui.bioF=!b.parentNode.open;return;}
+  if(a==='biosave'){
+    var bv={},bk=$('#bi-d').value;BIO.forEach(function(x){bv[x[0]]=$('#bi-'+x[0]).value;});
+    var be=bioSave(bk,$('#bi-kg').value,bv);if(be){$('#bi-m').textContent=be;return;}
+    ui.bioF=false;ui.bioK=bk;ui.bioDel='';ui.bioMsg='Exame salvo.';render();return;
+  }
+  if(a==='biodel'){var dk=b.dataset.k;if(ui.bioDel!==dk){ui.bioDel=dk;b.textContent='Apagar mesmo';return;}delete S.days[dk].bio;saveDay(dk);ui.bioDel='';ui.bioK='';ui.bioMsg='Exame apagado. O peso daquele dia continua.';render();return;}
   if(a==='fopick'){var ff1=$('#fo-f-'+i);if(ff1)ff1.click();return;}
   if(a==='focopy'){
     var ptx=foPrompt((($('#fo-h-'+i)||{}).value||'').trim()),pm=$('#fo-m'),man=function(){pm.textContent='Não consegui copiar sozinho. O pedido está na caixa abaixo: selecione, copie e depois apague.';$('#fo-t').value=ptx;$('#fo-t').select();};
@@ -4958,6 +5005,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.modals.l
 document.addEventListener('change',function(e){inChange=true;try{onChange(e);}finally{inChange=false;}});
 function onChange(e){
   var t=e.target;
+  if(t&&t.dataset&&t.dataset.f==='biok'){ui.bioK=t.value;ui.bioDel='';render();return;}
   if(t&&t.dataset&&t.dataset.f==='fcat'){ui.fg=t.value;ui.fmax=0;$('#flist').innerHTML=foodsHTML();return;}
   if(t&&t.dataset&&t.dataset.f==='fomeal'){ui.foI={k:ui.cur,i:+t.value};if(ui.fo)ui.fo.i=+t.value;render();return;}
   if(t&&t.dataset&&t.dataset.f==='fofile'){var ph=t.files&&t.files[0],fi=t.dataset.i;if(ph)foFile(ui.cur,+fi,ph,(($('#fo-h-'+fi)||{}).value||'').trim());return;}

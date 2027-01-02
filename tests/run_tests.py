@@ -186,6 +186,19 @@ T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no tr
   bt(-1);ok(c[0]+': série feita pede confirmação',ns()===n0+2&&!!q('.xcard [role=alert]'));bt(-1);ok(c[0]+': segundo toque tira',ns()===n0+1&&sd().length===n0+1);
   bt(-1);bt(-1);ok(c[0]+': dá para ficar abaixo do plano',ns()===n0-1);for(var z=0;z<9;z++){var bb=q('[data-a=setn][data-e=sup][data-v="-1"]');if(!bb.disabled)bb.click();}ok(c[0]+': mínimo de uma série',ns()===1);
 });zera();
+/* bioimpedância */
+(function(){
+var PP=T.S.profile,g0={w:PP.w,bf:PP.bf,bia:PP.bia,prmin:PP.prmin,prot:PP.prot,water:PP.water};T.S.days={};T.ui.bioK='';var a=mais(-28),sv=function(k,kg,o){return T.x('bioSave')(k,kg,o);};
+ok('bio: recusa data futura, peso vazio e valor absurdo',!!sv(mais(1),90,{bf:20})&&!!sv(a,'',{bf:20})&&!!sv(a,90,{bf:20,wt:900})&&!!sv(a,90,{})&&!T.S.days[a]);
+ok('bio: salva e atualiza o perfil',sv(a,90,{bf:20,tmb:1800,sm:35})===''&&PP.w===90&&PP.bf===20&&PP.bia===1800);
+location.hash='#evolucao';T.render();['d','kg','bf','sm'].forEach(function(i,n){q('#bi-'+i).value=[hj,'88','18','35.5'][n];});q('[data-a=biosave]').click();
+ok('bio: formulário salva o exame de hoje',T.S.days[hj].bio.bf===18&&T.S.days[hj].kg===88&&PP.bf===18);
+ok('bio: mostra a diferença entre exames',q('#s-bio .res').textContent.indexOf('−2,2')>-1&&q('#s-bio .bio').textContent.indexOf('+0,5')>-1);
+sv(mais(-60),95,{bf:25});ok('bio: exame antigo não muda o perfil',PP.w===88&&PP.bf===18);
+T.render();q('[data-a=biodel]').click();ok('bio: apagar pede confirmação',!!T.S.days[hj].bio);q('[data-a=biodel]').click();ok('bio: apagar mantém o peso',!T.S.days[hj].bio&&T.S.days[hj].kg===88);
+T.doImportPlan(JSON.stringify({app:'afterglow-plano',v:1,exames:[{data:hj,kg:87,bf:17,vf:9}]}));ok('bio: importa exame por arquivo',T.S.days[hj].bio.vf===9&&PP.w===87);
+Object.assign(PP,g0);T.S.days={};T.ui.bioK='';T.render();
+})();
 /* banco de alimentos */
 (function(){
 var F=T.x('F0'),GN=T.x('FGN'),GG=T.x('FG'),nz=T.x('txNorm'),ids={},nms={},rep=[],ruim=[],sg=[];

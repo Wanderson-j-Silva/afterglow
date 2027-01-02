@@ -24,7 +24,8 @@ Arquivo JSON. Soma ao que a pessoa já tem: não apaga dias registrados, peso ne
     }
   ],
   "dieta": [ { "de": 0, "ate": 83, "tipo": "def", "kcal": 600 } ],
-  "suplementos": [ { "c": "cre", "d": 5, "u": "g", "t": "Qualquer hora" } ]
+  "suplementos": [ { "c": "cre", "d": 5, "u": "g", "t": "Qualquer hora" } ],
+  "exames": [ { "data": "2027-03-01", "kg": 100, "bf": 28, "sm": 36, "mm": 68, "wt": 52, "vf": 14, "tmb": 1950, "ob": 30, "bn": 3.3, "pt": 16, "ma": 35 } ]
 }
 ```
 
@@ -35,5 +36,6 @@ Arquivo JSON. Soma ao que a pessoa já tem: não apaga dias registrados, peso ne
 - `treino`: um bloco ou uma lista de blocos. Cada bloco repete o `ciclo` de `inicio` até `ate` (ou por `semanas`). Entrada com `mu` é treino (códigos de músculo do app: `pei cos omb ombp bic tri qua pos glu pan abd`), entrada com `r` é descanso ou dia ativo. `n` é um texto curto mostrado no calendário. `pularFimDeSemanaPlantao` deixa sábado e domingo de plantão sem treino, sem gastar uma posição do ciclo. `descansos` lista datas extras sem treino. Dias já treinados são mantidos.
 - `dieta`: fases por data. `de` e `ate` aceitam data `AAAA-MM-DD`, número de dias a partir de hoje, ou `"hoje"`. `tipo`: `def` (déficit), `man` (manutenção), `sup` (superávit). `kcal` é o déficit ou superávit em kcal por dia (não usado em `man`).
 - `suplementos`: `c` é o id do catálogo (`cre`, `whey`, `caf`, `bal`, `cit`, `om3`, `d3`, `mag`, `zn`). `d` dose, `u` unidade, `t` horário. `substituirSuplementos: true` troca a lista atual em vez de somar.
+- `exames`: bioimpedância por data. Obrigatórios: `data`, `kg` e `bf` (gordura em %). Opcionais: `sm` músculo esquelético (kg), `mm` massa muscular (kg), `wt` água (%), `vf` gordura visceral, `tmb` metabolismo (kcal), `ob` obesidade (%), `bn` ossos (kg), `pt` proteína (%), `ma` idade metabólica. Exame com valor fora do limite ou data futura é ignorado. O mais recente atualiza peso, gordura e TMB do exame no perfil.
 
 O app nunca sugere dose nem protocolo de hormônio.
