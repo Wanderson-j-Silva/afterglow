@@ -213,7 +213,10 @@ T.S.days={};T.ui.open={};T.render();
 })();
 /* foto do prato */
 T.S.days={};T.ui.cur=hj;location.hash='#refeicoes';T.ui.open={0:true};T.ui.fo=null;T.render();
-ok('foto: sem o Claude, aparece o caminho de copiar e colar',!!q('#s-foto [data-a=focopy]')&&!q('[data-a=fopick]'));
+ok('foto: no site sem chave, pede para ativar e mantém copiar e colar',!!q('#s-foto [data-a=iaon]')&&!!q('#s-foto [data-a=focopy]')&&!q('[data-a=focam]'));
+q('#ia-k').value='curta';q('[data-a=iaon]').click();ok('foto: chave curta avisa',q('#ia-m').textContent.indexOf('Cole a chave')===0);
+localStorage.setItem('ciclo1236.ia','chave-de-teste-000000000');T.render();ok('foto: com chave, mostra abrir câmera e galeria',!!q('[data-a=focam]')&&!!q('[data-a=fopick]')&&!q('[data-a=iaon]'));
+ok('foto: a chave não entra nos dados do app',JSON.stringify(T.S).indexOf('chave-de-teste')<0);q('[data-a=iaoff]').click();ok('foto: dá para desativar',!localStorage.getItem('ciclo1236.ia')&&!!q('[data-a=iaon]'));
 q('#fo-t').value='não sei';q('[data-a=fopaste]').click();ok('foto: resposta ruim avisa',q('#fo-m').textContent.indexOf('Não reconheci')===0&&!T.ui.fo);
 q('#fo-t').value='Claro! {\u201citens\u201d:[{"n":"Feijão","g":100,"kcal":76,"p":5,"c":14,"f":1}],"conf":"alta","obs":""} Bom apetite';q('[data-a=fopaste]').click();
 ok('foto: resposta colada vira estimativa',T.ui.fo.its.length===1&&q('.foto .big').textContent.indexOf('76')>-1);
