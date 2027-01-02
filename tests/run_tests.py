@@ -186,6 +186,17 @@ T.S.days[hj]={sid:'UA',rest:false};T.ui.cur=hj;T.render();ok('dica aparece no tr
   bt(-1);ok(c[0]+': série feita pede confirmação',ns()===n0+2&&!!q('.xcard [role=alert]'));bt(-1);ok(c[0]+': segundo toque tira',ns()===n0+1&&sd().length===n0+1);
   bt(-1);bt(-1);ok(c[0]+': dá para ficar abaixo do plano',ns()===n0-1);for(var z=0;z<9;z++){var bb=q('[data-a=setn][data-e=sup][data-v="-1"]');if(!bb.disabled)bb.click();}ok(c[0]+': mínimo de uma série',ns()===1);
 });zera();
+/* medidas com a fita */
+(function(){
+T.S.days={};T.ui.medK='';var ant=mais(-28),sv=T.x('medSave');
+ok('medidas: recusa data futura, vazio e valor absurdo',!!sv(mais(1),{cm:90})&&!!sv(ant,{cm:''})&&!!sv(ant,{bd:400})&&!T.S.days[ant]);
+ok('medidas: salva só o que foi preenchido',sv(ant,{cm:'100',bd:'38',qd:''})===''&&T.S.days[ant].cm===100&&T.S.days[ant].md.bd===38&&!('qd' in T.S.days[ant].md));
+location.hash='#evolucao';T.render();q('#md-cm').value='97.5';q('#md-bd').value='38.6';q('[data-a=medsave]').click();
+ok('medidas: formulário salva em hoje',T.S.days[hj].cm===97.5&&T.S.days[hj].md.bd===38.6);
+var tx=q('#s-med .bio').textContent;ok('medidas: mostra a mudança desde a primeira',tx.indexOf('−2,5')>-1&&tx.indexOf('+0,6')>-1);
+var i=q('#md-d');i.value=ant;i.dispatchEvent(new Event('change',{bubbles:true}));T.render();/* no evento de mudança a tela redesenha logo depois */ok('medidas: outra data mostra o que foi anotado',q('#md-cm').value==='100');
+T.S.days={};T.ui.medK='';T.ui.medF=false;T.render();
+})();
 /* bioimpedância */
 (function(){
 var PP=T.S.profile,g0={w:PP.w,bf:PP.bf,bia:PP.bia,prmin:PP.prmin,prot:PP.prot,water:PP.water};T.S.days={};T.ui.bioK='';var a=mais(-28),sv=function(k,kg,o){return T.x('bioSave')(k,kg,o);};

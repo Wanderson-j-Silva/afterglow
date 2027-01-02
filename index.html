@@ -968,7 +968,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2027.01.02-d';
+var APPV='2027.01.02-e';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -3243,7 +3243,7 @@ function viewSistema(){
   h+=planSumHTML();
   var cw=curWeight(),wa=weekAvgWeight(),prog=P.w0!==P.goal?clamp((P.w0-cw)/(P.w0-P.goal)*100,0,100):0;
   h+='<section class="card" id="s-peso"><div class="eyebrow">Peso e medidas</div><div class="res" style="margin:0 0 12px">'+tile('Inicial',nf(P.w0,1),'kg')+tile('Atual',nf(cw,1),'kg',wa!=null?'média de 7 dias: '+nf(wa,1)+' kg':'')+tile('Meta',nf(P.goal,1),'kg')+tile('Progresso',nf(prog),'%')+'</div><div class="xpbar" role="progressbar" aria-label="Progresso até o peso-alvo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(prog)+'"><i style="width:'+prog.toFixed(0)+'%"></i></div>'
-    +'<div class="fields" style="margin-top:14px"><label class="fld"><span>Peso em jejum de hoje (kg)</span><input type="number" step="0.1" inputmode="decimal" data-f="day" data-k="kg" value="'+(d.kg!=null?d.kg:'')+'"></label><label class="fld"><span>Cintura no umbigo (cm)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="cm" value="'+(d.cm!=null?d.cm:'')+'"></label><label class="fld"><span>Sono (horas)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="sl" value="'+(d.sl!=null?d.sl:'')+'"></label></div><p class="note">Pese em jejum, depois de urinar. Cintura uma vez por semana.</p>'+go('evolucao','s-bio','ghost sm',bioDays().length?'Ver bioimpedância':'Registrar bioimpedância')+'</section>';
+    +'<div class="fields" style="margin-top:14px"><label class="fld"><span>Peso em jejum de hoje (kg)</span><input type="number" step="0.1" inputmode="decimal" data-f="day" data-k="kg" value="'+(d.kg!=null?d.kg:'')+'"></label><label class="fld"><span>Cintura no umbigo (cm)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="cm" value="'+(d.cm!=null?d.cm:'')+'"></label><label class="fld"><span>Sono (horas)</span><input type="number" step="0.5" inputmode="decimal" data-f="day" data-k="sl" value="'+(d.sl!=null?d.sl:'')+'"></label></div><p class="note">Pese em jejum, depois de urinar. Cintura uma vez por semana.</p>'+go('evolucao','s-bio','ghost sm',bioDays().length?'Ver bioimpedância':'Registrar bioimpedância')+' '+go('evolucao','s-med','ghost sm','Medidas com a fita')+'</section>';
   var cups=Math.ceil(P.water/250),on=Math.round((d.w||0)/250),cu='';
   for(var c=1;c<=cups;c++)cu+='<button class="cup'+(c<=on?' on':'')+'" data-a="water" data-n="'+c+'" aria-label="'+(c*250)+' ml"></button>';
   h+='<section class="card" id="s-agua"><div class="eyebrow">Água e suplementos</div><div class="mono" style="font-size:20px">'+nf((d.w||0)/1000,2)+' <small style="color:var(--dim);font-size:12px">de '+nf(P.water/1000,1)+' L · cada copo 250 ml</small></div><div class="cups">'+cu+'</div><div class="chips">'+supList().map(function(s){return '<button class="chip'+(d.s&&d.s[s.id]?' ok':'')+'" data-a="sup" data-s="'+esc(s.id)+'">'+esc(s.n)+'</button>';}).join('')+'<button class="ghost sm" data-a="sxgo">'+(supList().length?'Gerenciar':'Informar meus suplementos')+'</button></div></section>';
@@ -3670,6 +3670,35 @@ function bioCard(){
     +BIO.map(function(x){return '<label class="fld"><span>'+x[1]+(x[2]?' ('+x[2]+')':'')+'</span><input type="number" id="bi-'+x[0]+'" step="'+(x[5]?'0.1':'1')+'" inputmode="decimal"></label>';}).join('')+'</div><p class="note" id="bi-m" role="alert"></p><p class="note">Só data, peso e gordura são obrigatórios. Salvar na mesma data troca o exame daquele dia. O exame mais recente atualiza o peso, a gordura e a TMB do exame em Ajustes.</p><div class="chips"><button type="button" class="btn" data-a="biosave">Salvar exame</button>'+(k?'<button type="button" class="ghost danger" data-a="biodel" data-k="'+k+'">'+(ui.bioDel===k?'Apagar mesmo':'Apagar exame de '+fmtD(k,{day:'2-digit',month:'2-digit'}))+'</button>':'')+'</div></details></section>';
   return h;
 }
+/* Medidas com a fita, em cm: cintura em S.days[data].cm, as outras em S.days[data].md. [campo, nome, mínimo, máximo, sentido bom, onde medir] */
+var MED=[['cm','Cintura',40,220,-1,'na altura do umbigo, soltando o ar, sem encolher a barriga'],['qd','Quadril',50,220,0,'na parte mais larga do bumbum, pés juntos'],['px','Peito',50,200,0,'na linha dos mamilos, braços soltos, soltando o ar'],['pc','Pescoço',20,70,0,'logo abaixo do pomo de adão'],['bd','Braço direito',15,80,1,'contraído, no ponto mais grosso'],['be','Braço esquerdo',15,80,1,'contraído, no ponto mais grosso'],['cd','Coxa direita',25,120,0,'no meio da coxa, em pé, perna relaxada'],['ce','Coxa esquerda',25,120,0,'no meio da coxa, em pé, perna relaxada'],['pd','Panturrilha direita',15,80,0,'no ponto mais grosso, em pé'],['pe','Panturrilha esquerda',15,80,0,'no ponto mais grosso, em pé']];
+function medGet(k,id){var d=S.days[k];return !d?null:(id==='cm'?d.cm:(d.md&&d.md[id]))||null;}
+function medSave(k,v){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k))||isNaN(pkey(k))||dkey(pkey(k))!==k||k>dkey(new Date()))return 'Confira a data.';
+  var o={},bad='';MED.forEach(function(x){if(!(x[0] in v))return;var r=v[x[0]];if(r==null||String(r).trim()===''){o[x[0]]=null;return;}var n=num(r);if(n==null||n<x[2]||n>x[3]){if(!bad)bad=x[1];return;}o[x[0]]=n;});
+  if(bad)return 'Confira o valor de '+bad.toLowerCase()+', em centímetros.';
+  if(!Object.keys(o).some(function(i){return o[i]||medGet(k,i);}))return 'Preencha pelo menos uma medida.';
+  var d=edit(k);d.md=d.md||{};
+  Object.keys(o).forEach(function(i){var t=i==='cm'?d:d.md;if(o[i])t[i]=o[i];else delete t[i];});
+  if(!Object.keys(d.md).length)delete d.md;saveDay(k);return '';
+}
+function medCard(){
+  var td=dkey(new Date()),fk=ui.medK||td,ks=Object.keys(S.days).filter(function(k){return k<=td;}).sort(),ms=ui.medMsg,rows='',wl=null;ui.medMsg='';
+  MED.forEach(function(x){
+    var l=ks.filter(function(k){return medGet(k,x[0]);});if(!l.length)return;
+    var a=l[l.length-1],v=medGet(a,x[0]),df='';if(x[0]==='cm')wl=v;
+    if(l.length>1){var g=Math.round((v-medGet(l[0],x[0]))*10)/10;df=' <span class="bid '+(g&&x[4]?(g*x[4]>0?'up':'dn'):'')+'">'+(g>0?'+':(g<0?'−':''))+nf(Math.abs(g),1)+' desde '+fmtD(l[0])+'</span>';}
+    rows+='<div><dt>'+x[1]+'</dt><dd class="mono">'+nf(v,1)+' cm'+df+'</dd></div>';
+  });
+  var h='<section class="card" id="s-med"><div class="eyebrow">Medidas com a fita</div>'+(ms?'<p class="note" role="status">'+esc(ms)+'</p>':'');
+  h+=rows?'<dl class="bio">'+rows+'</dl>':'<p class="sub">Anote as medidas do corpo e veja o que mudou desde a primeira vez. Pode preencher só algumas.</p>';
+  if(wl){var rt=wl/S.profile.h;h+='<p class="note">Cintura dividida pela altura: <b>'+nf(rt,2)+'</b>. A referência geral é ficar abaixo de 0,50, que na sua altura dá '+nf(S.profile.h/2,1)+' cm. É um sinal de risco, não um diagnóstico.</p>';}
+  h+='<details class="more"'+(ui.medF||!rows?' open':'')+'><summary data-a="medf">Registrar medidas</summary><div class="form2" style="margin-top:10px"><label class="fld full"><span>Data</span><input type="date" id="md-d" data-f="medk" max="'+td+'" value="'+fk+'"></label>'
+    +MED.map(function(x){var v=medGet(fk,x[0]);return '<label class="fld"><span>'+x[1]+' (cm)</span><input type="number" id="md-'+x[0]+'" step="0.1" inputmode="decimal" value="'+(v||'')+'"></label>';}).join('')
+    +'</div><p class="note" id="md-m" role="alert"></p><button type="button" class="btn" data-a="medsave">Salvar medidas</button><details class="more" style="margin-top:12px"><summary>Onde passar a fita</summary><ul class="note">'
+    +MED.map(function(x){return '<li><b>'+x[1]+':</b> '+x[5]+'.</li>';}).join('')+'</ul></details><p class="note">Meça de manhã, em jejum e antes do treino, com a fita encostada na pele sem apertar. Faça duas vezes e anote a média. Cintura uma vez por semana, o resto a cada 4 semanas.</p></details></section>';
+  return h;
+}
 function viewEvolucao(){
   var P=S.profile,today=dkey(new Date()),a=weekStats(today,7),b=weekStats(dkey(addDays(new Date(),-7)),7),T=stats(),keys=rangeKeys();
   var wa=avg(a.kg),wb=avg(b.kg),sug='';
@@ -3697,6 +3726,7 @@ function viewEvolucao(){
   h+='<section class="card"><div class="eyebrow">Calorias por dia</div>'+barChart(ci,{empty:'Marque refeições para ver o gráfico.',ref:ci.length?Math.round(sumB/ci.length):null,refLabel:'orçamento médio',label:'Calorias consumidas por dia'})+'<p class="note">Barras rosa ficam dentro do orçamento do dia.</p></section></div>';
   var cmp=keys.filter(function(k){return S.days[k].cm;}).map(function(k){return {t:pkey(k).getTime(),y:S.days[k].cm};});
   h+='<section class="card"><div class="eyebrow">Cintura</div>'+lineChart(cmp,{empty:'Registre a cintura em pelo menos 2 dias deste período.',dec:1,label:'Cintura ao longo do tempo, em centímetros'})+'</section>';
+  h+=medCard();
   h+=bioCard();
   h+=bodyCard();
   if(P.mods.taf){
@@ -4874,6 +4904,12 @@ function act(a,b){
     iaTest(ik).then(function(){try{localStorage.setItem(IAK,ik);}catch(e){}if(ui.fo&&ui.fo.st==='err')ui.fo=null;if(route()==='refeicoes')render();},function(e){b.disabled=false;im1.textContent=FO_ERR[e.code]||FO_ERR.ia_off;});return;
   }
   if(a==='biof'){ui.bioF=!b.parentNode.open;return;}
+  if(a==='medf'){ui.medF=!b.parentNode.open;return;}
+  if(a==='medsave'){
+    var mv={},mk2=$('#md-d').value;MED.forEach(function(x){mv[x[0]]=$('#md-'+x[0]).value;});
+    var me=medSave(mk2,mv);if(me){$('#md-m').textContent=me;return;}
+    ui.medF=false;ui.medK='';ui.medMsg='Medidas salvas.';render();return;
+  }
   if(a==='biosave'){
     var bv={},bk=$('#bi-d').value;BIO.forEach(function(x){bv[x[0]]=$('#bi-'+x[0]).value;});
     var be=bioSave(bk,$('#bi-kg').value,bv);if(be){$('#bi-m').textContent=be;return;}
@@ -5018,6 +5054,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.modals.l
 document.addEventListener('change',function(e){inChange=true;try{onChange(e);}finally{inChange=false;}});
 function onChange(e){
   var t=e.target;
+  if(t&&t.dataset&&t.dataset.f==='medk'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){ui.medK=t.value;ui.medF=true;render();}return;}/* mostra o que já foi anotado naquela data */
   if(t&&t.dataset&&t.dataset.f==='biok'){ui.bioK=t.value;ui.bioDel='';render();return;}
   if(t&&t.dataset&&t.dataset.f==='fcat'){ui.fg=t.value;ui.fmax=0;$('#flist').innerHTML=foodsHTML();return;}
   if(t&&t.dataset&&t.dataset.f==='fomeal'){ui.foI={k:ui.cur,i:+t.value};if(ui.fo)ui.fo.i=+t.value;render();return;}
