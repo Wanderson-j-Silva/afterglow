@@ -212,7 +212,10 @@ T.S.days={};T.S.days[hj]={m:{0:{d:true,it:[{k:'ovo',g:50}]}}};var ont=mais(-1);
 T.doImportPlan(JSON.stringify({app:'afterglow-plano',v:1,treino:[{inicio:ont,ate:hj,ciclo:[{mu:['pei','tri'],n:'A'}]}],cardapio:[{data:hj,r:[[['pao',50]],[['banana',80],['naoexiste',10]]]}]}));
 ok('plano: cardápio entra sem mexer no que já foi comido',T.S.days[hj].m[0].it[0].k==='ovo'&&T.S.days[hj].m[1].it.length===1&&!T.S.days[hj].m[1].d);
 ok('plano: dia de ontem já vem com o treino montado',T.S.days[ont]&&T.S.days[ont].av&&T.S.days[ont].av.ex.length>1);
-PP.tp={st:'nat',days:{}};Object.assign(PP,g0);T.S.days={};T.ui.bioK='';T.render();
+var mn0=PP.mealNames,av0=PP.avoid;PP.mealNames=['A','B','C'];
+T.doImportPlan(JSON.stringify({app:'afterglow-plano',v:1,refeicoes:['Um','Dois','Três','Quatro'],evitar:'jiló',medidas:[{data:ont,cm:99,bd:37}],cardapio:[{data:ont,r:[[],[],[],[['ovo',100]]]}]}));
+ok('plano: refeições, evitar e medidas entram, e a última refeição não se perde',PP.mealNames.length===4&&PP.avoid==='jiló'&&T.S.days[ont].cm===99&&T.S.days[ont].md.bd===37&&T.S.days[ont].m[3].it[0].g===100);
+PP.mealNames=mn0;PP.avoid=av0;PP.tp={st:'nat',days:{}};Object.assign(PP,g0);T.S.days={};T.ui.bioK='';T.render();
 })();
 /* banco de alimentos */
 (function(){

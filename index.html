@@ -968,7 +968,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2027.01.02-e';
+var APPV='2027.01.02-f';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -4791,6 +4791,12 @@ function doImportPlan(txtArg,mk){
     });
     if(ns)out.push('suplementos: '+ns);
   }
+  /* nomes das refeições e alimentos evitados */
+  if(Array.isArray(o.refeicoes)){
+    var rn=o.refeicoes.map(function(x){return String(x||'').trim().slice(0,28);}).filter(Boolean);
+    if(rn.length>=3&&rn.length<=6){S.profile.mealNames=rn;out.push(rn.length+' refeições por dia');}
+  }
+  if(typeof o.evitar==='string'&&o.evitar.trim()){S.profile.avoid=o.evitar.trim().slice(0,200);out.push('alimentos a evitar');}
   /* cardápio por dia: cada refeição é uma lista de [id do alimento, gramas]. Refeição já marcada como comida não muda */
   if(Array.isArray(o.cardapio)){
     var nc=0;o.cardapio.slice(0,120).forEach(function(c){
@@ -4807,6 +4813,11 @@ function doImportPlan(txtArg,mk){
   if(Array.isArray(o.exames)){
     var nx=0;o.exames.slice(0,60).filter(function(x){return x&&typeof x==='object';}).sort(function(x,y){return String(x.data)<String(y.data)?-1:1;}).forEach(function(x){if(!bioSave(x.data,x.kg,x))nx++;});
     if(nx)out.push('bioimpedância: '+nx+' exame'+(nx>1?'s':''));
+  }
+  /* medidas com a fita por data */
+  if(Array.isArray(o.medidas)){
+    var nm=0;o.medidas.slice(0,60).forEach(function(x){if(x&&typeof x==='object'&&!medSave(x.data,x))nm++;});
+    if(nm)out.push('medidas: '+nm+' dia'+(nm>1?'s':''));
   }
   if(!out.length)return fail('O plano não trouxe nada que eu consiga aplicar.');
   saveProfile();
