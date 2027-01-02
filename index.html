@@ -968,7 +968,7 @@ var TAF=[
 var OBJ={recomp:'Recomposição corporal',perder:'Perda de gordura',manter:'Manutenção',ganhar:'Ganho de massa'};
 
 var SV=3;
-var APPV='2027.01.02-c';
+var APPV='2027.01.02-d';
 var DOWS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var LVN=['ini','int','ava'];/* níveis de treino, usados pelo gerador em g.js */
 var P0={sv:SV,setup:false,user:'',char:'',photo:'',prog:null,obj:'recomp',sex:'M',age:30,h:170,w:70,w0:null,bf:null,bia:null,base:'mifflin',af:1.3,afv:2,def:400,prmin:125,prot:2.0,fat:0.7,goal:65,water:2500,anchor:'',rot:{plantao:0,folga:0,all:0},taf:[],lv:null,
@@ -4732,7 +4732,8 @@ function doImportPlan(txtArg,mk){
       if((tr.pularFimDeSemanaPlantao&&typeOf(k)==='plantao'&&(pkey(k).getDay()===0||pkey(k).getDay()===6))){plSet(k,{r:1,n:'Sem treino: fim de semana de plantão'});ndias++;continue;}
       var e=cic[idx%cic.length];idx++;
       var ent=e.r?{r:1}:{mu:e.mu.slice()};if(e.n)ent.n=e.n;
-      plSet(k,ent);ndias++;
+      plSet(k,ent);if(k<today)tpApply(k);/* dia que já passou: monta agora, para dar para registrar */
+      ndias++;
     }
     nblk++;
   });
@@ -4759,6 +4760,18 @@ function doImportPlan(txtArg,mk){
       l.push({id:cat?x.c+'_'+l.length:'u'+Date.now()+ns,c:cat?x.c:'',n:nm,d:dose,u:un,t:tm});ns++;
     });
     if(ns)out.push('suplementos: '+ns);
+  }
+  /* cardápio por dia: cada refeição é uma lista de [id do alimento, gramas]. Refeição já marcada como comida não muda */
+  if(Array.isArray(o.cardapio)){
+    var nc=0;o.cardapio.slice(0,120).forEach(function(c){
+      var kc=c&&dayOf(c.data,null),any=0;if(!kc||!Array.isArray(c.r))return;
+      c.r.slice(0,nMeals()).forEach(function(r,i){
+        var its=(Array.isArray(r)?r:[]).slice(0,15).filter(function(x){return Array.isArray(x)&&food(x[0])&&num(x[1])>0&&num(x[1])<=3000;}).map(function(x){return {k:String(x[0]),g:Math.round(num(x[1]))};});
+        if(!its.length||mealDone(kc,i))return;var dc=edit(kc);dc.m=dc.m||{};dc.m[i]={d:false,it:its};any=1;
+      });
+      if(any){saveDay(kc);nc++;}
+    });
+    if(nc)out.push('cardápio: '+nc+' dia'+(nc>1?'s':''));
   }
   /* exames de bioimpedância: do mais antigo para o mais novo */
   if(Array.isArray(o.exames)){

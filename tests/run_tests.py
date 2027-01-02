@@ -197,7 +197,11 @@ ok('bio: mostra a diferença entre exames',q('#s-bio .res').textContent.indexOf(
 sv(mais(-60),95,{bf:25});ok('bio: exame antigo não muda o perfil',PP.w===88&&PP.bf===18);
 T.render();q('[data-a=biodel]').click();ok('bio: apagar pede confirmação',!!T.S.days[hj].bio);q('[data-a=biodel]').click();ok('bio: apagar mantém o peso',!T.S.days[hj].bio&&T.S.days[hj].kg===88);
 T.doImportPlan(JSON.stringify({app:'afterglow-plano',v:1,exames:[{data:hj,kg:87,bf:17,vf:9}]}));ok('bio: importa exame por arquivo',T.S.days[hj].bio.vf===9&&PP.w===87);
-Object.assign(PP,g0);T.S.days={};T.ui.bioK='';T.render();
+T.S.days={};T.S.days[hj]={m:{0:{d:true,it:[{k:'ovo',g:50}]}}};var ont=mais(-1);
+T.doImportPlan(JSON.stringify({app:'afterglow-plano',v:1,treino:[{inicio:ont,ate:hj,ciclo:[{mu:['pei','tri'],n:'A'}]}],cardapio:[{data:hj,r:[[['pao',50]],[['banana',80],['naoexiste',10]]]}]}));
+ok('plano: cardápio entra sem mexer no que já foi comido',T.S.days[hj].m[0].it[0].k==='ovo'&&T.S.days[hj].m[1].it.length===1&&!T.S.days[hj].m[1].d);
+ok('plano: dia de ontem já vem com o treino montado',T.S.days[ont]&&T.S.days[ont].av&&T.S.days[ont].av.ex.length>1);
+PP.tp={st:'nat',days:{}};Object.assign(PP,g0);T.S.days={};T.ui.bioK='';T.render();
 })();
 /* banco de alimentos */
 (function(){
